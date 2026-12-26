@@ -1,0 +1,139 @@
+export type SubjectId =
+  | 'anatomia'
+  | 'fisiologia'
+  | 'bioquimica'
+  | 'histologia'
+  | 'farmacologia'
+  | 'microbiologia'
+  | 'patologia'
+  | 'imunologia'
+  | 'embriologia';
+
+export interface Subject {
+  id: SubjectId;
+  name: string;
+  short: string;
+  color: string; // Tailwind badge classes
+  accentHex: string;
+}
+
+export type ModuleId =
+  | 'dashboard'
+  | 'flashcards'
+  | 'qbank'
+  | 'anatomia'
+  | 'calculadoras'
+  | 'notas'
+  | 'radiologia'
+  | 'simulacoes'
+  | 'planner'
+  | 'casos'
+  | 'ia';
+
+export type FsrsRating = 1 | 2 | 3 | 4; // 1=Errei, 2=Difícil, 3=Bom, 4=Fácil
+
+export interface Flashcard {
+  id: string;
+  subject: SubjectId;
+  front: string;
+  back: string;
+  source?: string;
+  tags: string[];
+  // FSRS-lite state
+  stability: number; // in days
+  difficulty: number; // 1..10
+  reps: number;
+  lapses: number;
+  dueDate: string; // ISO date YYYY-MM-DD or timestamp
+  lastReviewed?: string;
+}
+
+export interface Question {
+  id: string;
+  subject: SubjectId;
+  stem: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  source?: string;
+  difficulty: 'Fácil' | 'Média' | 'Difícil';
+}
+
+export interface QuestionAttempt {
+  questionId: string;
+  selectedIndex: number;
+  isCorrect: boolean;
+  timestamp: string;
+}
+
+export interface CornellNote {
+  id: string;
+  subject: SubjectId;
+  title: string;
+  cues: string; // Perguntas / palavras-chave (coluna esquerda)
+  content: string; // Anotações principais (Markdown)
+  summary: string; // Resumo (rodapé)
+  tags: string[];
+  updatedAt: string;
+}
+
+export interface ExamPlan {
+  id: string;
+  subject: SubjectId;
+  title: string;
+  examDate: string; // YYYY-MM-DD
+  topics: {
+    id: string;
+    name: string;
+    confidence: 'baixa' | 'media' | 'alta';
+    done: boolean;
+  }[];
+}
+
+export interface PomodoroLog {
+  id: string;
+  subject: SubjectId;
+  minutes: number;
+  completedAt: string;
+}
+
+export interface ClinicalCase {
+  id: string;
+  subject: SubjectId;
+  title: string;
+  vignette: string;
+  vitals?: string;
+  keyClues: string[];
+  expectedMechanism: string;
+  differentialList: string[];
+  finalDiagnosis: string;
+  feedback: string;
+}
+
+export interface AnatomyStructure {
+  id: string;
+  name: string;
+  latinName: string;
+  system: 'Cardiovascular' | 'Respiratório' | 'Nervoso' | 'Digestório' | 'Musculoesquelético' | 'Urinário';
+  region: string;
+  description: string;
+  clinicalPearl: string;
+  meshKey: string;
+  color: string;
+}
+
+export interface RadiologyItem {
+  id: string;
+  title: string;
+  modality: 'RX Tórax' | 'TC Crânio' | 'TC Abdome' | 'RM Encéfalo';
+  region: string;
+  svgType: 'rx-torax' | 'tc-cranio' | 'rx-abdome' | 'tc-torax';
+  structures: {
+    id: string;
+    label: string;
+    x: number; // percentage 0-100
+    y: number; // percentage 0-100
+    hint: string;
+  }[];
+  teachingPoint: string;
+}
