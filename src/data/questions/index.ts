@@ -42,9 +42,33 @@ export const BUILT_IN_QUESTIONS: Question[] = [
   ...QUESTIONS_AULAS_BIOQ_LIPIDIOS_PROTEINAS_UFRB,
 ];
 
-/** Append any built-in questions missing from an older saved bank, without duplicating IDs. */
+/**
+ * Sync built-in questions with the shipped bank:
+ * - built-in IDs (`q-*` except `q-user-*`) are reserved; stale saved copies are
+ *   replaced by the current definition (e.g. fixed stem, source or answer key);
+ * - newly shipped built-in questions are appended;
+ * - user questions (`q-user-*`) and all attempt history are untouched.
+ */
 export function mergeBuiltInQuestions(stored: Question[]): Question[] {
-  const ids = new Set(stored.map((q) => q.id));
-  const missing = BUILT_IN_QUESTIONS.filter((q) => !ids.has(q.id));
-  return missing.length > 0 ? [...stored, ...missing] : stored;
+  const canonicalById = new Map(BUILT_IN_QUESTIONS.map((q) => [q.id, q]));
+  let changed = false;
+  const refreshed = stored.map((saved) => {
+    const current = canonicalById.get(saved.id);
+    if (!current) return saved;
+    const upToDate =
+      saved.subject === current.subject &&
+      saved.difficulty === current.difficulty &&
+      saved.stem === current.stem &&
+      saved.correctIndex === current.correctIndex &&
+      saved.explanation === current.explanation &&
+      (saved.source ?? '') === (current.source ?? '') &&
+      saved.options.length === current.options.length &&
+      saved.options.every((option, index) => option === current.options[index]);
+    if (upToDate) return saved;
+    changed = true;
+    return current;
+  });
+  const storedIds = new Set(stored.map((q) => q.id));
+  const missing = BUILT_IN_QUESTIONS.filter((q) => !storedIds.has(q.id));
+  return changed || missing.length > 0 ? [...refreshed, ...missing] : stored;
 }

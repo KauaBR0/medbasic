@@ -254,7 +254,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "Os carboidratos são definidos como poli-hidroxialdeídos ou poli-hidroxicetonas, ou substâncias que os produzem por hidrólise. A maioria segue a fórmula empírica (CH2O)n com n maior ou igual a 3, mas alguns contêm nitrogênio, fósforo ou enxofre. Como precisa haver uma carbonila e pelo menos duas hidroxilas, o carboidrato mais simples tem no mínimo três carbonos, como o gliceraldeído e a diidroxiacetona.",
-    source: "Aula UFRB — Carboidratos (slides de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (slides de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-016",
@@ -271,7 +271,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "A série D ou L é definida pela configuração do centro quiral mais distante do grupo carbonila, comparada à do D-gliceraldeído ou do L-gliceraldeído. Na projeção de Fischer com a carbonila no topo, se a hidroxila desse carbono de referência estiver à direita, o isômero é D; se estiver à esquerda, é L. A designação D ou L não significa desvio da luz para a direita ou para a esquerda, pois o sinal óptico depende de medida experimental.",
-    source: "Aula UFRB — Carboidratos (slides de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (slides de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-017",
@@ -288,7 +288,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "Epímeros são açúcares que diferem na configuração de um único carbono quiral que não seja o carbono de referência da série D ou L. D-glicose e D-galactose são epímeras em C4, assim como D-glicose e D-manose são epímeras em C2. Anômeros diferem apenas no carbono anomérico, enantiômeros são imagens especulares e isômeros de função diferem quanto ao grupo funcional, como glicose e frutose.",
-    source: "Aula UFRB — Carboidratos (slides de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (slides de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-018",
@@ -305,7 +305,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "A ciclização resulta da reação intramolecular do grupo carbonila com uma hidroxila da própria molécula: em aldoses forma-se um hemiacetal e, em cetoses, um hemiketal. Na D-glicose, a hidroxila do C5 ataca o C1, gerando um anel de seis membros (piranose); na D-frutose, a hidroxila do C5 ataca o C2, originando um anel de cinco membros (furanose). O carbono carbonílico original torna-se o carbono anomérico, e o anel pode assumir as configurações α ou β.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-019",
@@ -322,7 +322,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "A mutarrotação é a interconversão espontânea entre os anômeros α e β em solução, passando pela pequena fração de molécula na forma aberta, o que altera aos poucos a rotação óptica até o equilíbrio. Esse equilíbrio envolve a abertura e o fechamento do anel hemiacetálico no carbono anomérico, sem ruptura da cadeia de carbonos. Mais de 99% da glicose em solução permanece na forma de piranose, e não como cadeia aberta.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-020",
@@ -339,7 +339,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "A oxidação do C6 da glicose, que é um carbono primário, converte o grupo hidroxila terminal em carboxila e origina um ácido urônico, no caso o ácido glicurônico. Quando a oxidação ocorre no C1, formam-se os ácidos aldônicos, como o ácido glicônico. Derivados como o glicuronato participam da conjugação de fármacos e da formação de glicosaminoglicanos.",
-    source: "Aula UFRB — Carboidratos (slides de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (slides de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-021",
@@ -356,7 +356,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "Um açúcar é redutor quando seu carbono anomérico está livre, sob a forma de hemiacetal ou hemiketal, podendo ser oxidado a carboxila e reduzir agentes oxidantes como Cu2+ e Fe3+. Na sacarose, a ligação glicosídica envolve o C1 da glicose e o C2 da frutose, de modo que ambos os carbonos anoméricos estão ocupados e a molécula não reduz esses reagentes. Por isso a sacarose é classificada como açúcar não redutor, diferente da maltose e da lactose, que mantêm um carbono anomérico livre.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-022",
@@ -373,7 +373,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "A lactose é formada por β-D-galactose e D-glicose unidas covalentemente por uma ligação glicosídica β(1→4) entre o carbono anomérico da galactose e o carbono 4 da glicose. A maltose é o dissacarídeo de glicose e glicose com ligação α(1→4), e a sacarose une glicose e frutose. A lactose mantém o carbono anomérico da glicose livre e, por isso, é um açúcar redutor.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-023",
@@ -390,7 +390,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "O amido é um homopolissacarídeo de α-D-glicose formado por dois componentes: a amilose, cadeia linear com ligações α(1→4), e a amilopectina, cadeia ramificada que apresenta ligações α(1→4) ao longo da cadeia e α(1→6) nos pontos de ramificação. O glicogênio é estruturalmente semelhante à amilopectina, porém mais ramificado e mais compacto. As ligações β(1→4) lineares são características da celulose, e não do amido.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-024",
@@ -407,7 +407,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "A quitina é um homopolissacarídeo linear de N-acetilglicosamina unidas por ligações β(1→4), com função estrutural no exoesqueleto de artrópodes e na parede de fungos. Ela se compara à celulose, que é formada por glicose com ligações β(1→4), diferindo pela substituição da hidroxila do C2 por um grupo amino acetilado. O heteropolímero de N-acetilglicosamina e ácido N-acetilmurâmico cruzado por peptídeos é o peptideoglicano da parede bacteriana.",
-    source: "Aula UFRB — Carboidratos (slides de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (slides de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-025",
@@ -424,7 +424,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "I, II e III estão corretas: os GAGs são heteropolissacarídeos de dissacarídeos repetitivos com amino açúcar e ácido urônico, frequentemente sulfatados, o que gera muitas cargas negativas e atrai água para a matriz. O ácido hialurônico é o GAG mais volumoso, lubrifica articulações e constitui o humor vítreo. A IV é falsa porque o ácido hialurônico não é sulfatado nem se liga covalentemente a proteínas, enquanto os demais GAGs têm cadeias bem menores e formam proteoglicanos.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-026",
@@ -441,7 +441,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "Os proteoglicanos são macromoléculas da matriz extracelular formadas por uma proteína à qual se ligam covalentemente várias cadeias de glicosaminoglicanos; a porção glicosilada domina a estrutura e constitui o sítio de ação biológica. As glicoproteínas apresentam uma ou mais cadeias de oligossacarídeos de composição variável ligadas à proteína e são comuns na face externa da membrana, na matriz extracelular e no sangue. Já os glicoesfingolipídios são lipídios de membrana com carboidratos na porção hidrofílica, atuando como sítios de reconhecimento.",
-    source: "Aula UFRB — Carboidratos (slides de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (slides de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-027",
@@ -458,7 +458,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "A α-amilase salivar e a pancreática são endoglicosidases que hidrolisam ligações α(1→4) internas do amido e do glicogênio, mas não conseguem clivar as ligações α(1→6) de ramificação nem quebrar a celulose. Os produtos são maltose, maltotriose e dextrinas-limite (oligossacarídeos que conservam os pontos de ramificação), posteriormente hidrolisados por dissacaridases e oligossacaridases da borda em escova do intestino delgado. Só então os monossacarídeos resultantes, principalmente glicose, são absorvidos.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-028",
@@ -475,7 +475,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "Na membrana apical do enterócito, a glicose e a galactose entram por transporte ativo secundário acoplado ao Na+ pelo SGLT1 (aproveitando o gradiente de Na+ mantido pela Na+/K+-ATPase), enquanto a frutose utiliza o GLUT5 por difusão facilitada. Na membrana basolateral, os três monossacarídeos saem em direção ao capilar pela difusão facilitada via GLUT2. A insulina não regula diretamente esse passo intestinal, e GLUT4 atua principalmente em músculo e tecido adiposo.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-029",
@@ -492,7 +492,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "A aldolase cliva a frutose-1,6-bisfosfato (6C) em duas trioses-fosfato distintas: o gliceraldeído-3-fosfato e a diidroxicetona-fosfato (DHAP). A triose-fosfato isomerase converte rapidamente a DHAP em gliceraldeído-3-fosfato, de modo que, ao final da fase preparatória, uma glicose gera duas moléculas de gliceraldeído-3-fosfato com gasto líquido de dois ATP. A partir daí, ambas seguem as reações da fase de pagamento até o piruvato.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-030",
@@ -509,7 +509,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "A gliceraldeído-3-fosfato desidrogenase oxida a função aldeído do gliceraldeído-3-fosfato e incorpora Pi, formando 1,3-bisfosfoglicerato com fosfato de alta energia, à custa da redução de NAD+ a NADH + H+, sem gasto de ATP. Em seguida, a fosfoglicerato quinase transfere o fosfato do 1,3-bisfosfoglicerato ao ADP, gerando ATP por fosforilação em nível de substrato. Como duas trioses-fosfato partem de cada glicose, essa etapa ocorre duas vezes e é acompanhada da formação de dois NADH.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-031",
@@ -526,7 +526,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "A gliconeogênese utiliza lactato, glicerol e aminoácidos como precursores de glicose, sobretudo no fígado e, em jejum prolongado, também no córtex renal. Com exceção da lisina e da leucina, todos os aminoácidos podem originar glicose, sendo a alanina a principal forma de transporte dos aminoácidos do músculo para o fígado. Ácidos graxos e corpos cetônicos não produzem glicose líquida em seres humanos, pois a acetil-CoA não é precursor gliconeogênico.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-032",
@@ -543,7 +543,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "O material da aula destaca que o glucagon estimula a gliconeogênese e a insulina a inibe, evitando que glicólise e gliconeogênese ocorram simultaneamente. A via é estimulada durante o jejum, o exercício prolongado, dietas altamente proteicas e condições de estresse, situações que aumentam a demanda de glicose ou fornecem precursores como aminoácidos. O fígado é o principal órgão gliconeogênico, com participação do córtex renal em jejuns muito prolongados.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-033",
@@ -560,7 +560,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "A síntese de glicogênio ocorre no citosol e começa com a fosforilação da glicose pelo ATP (hexoquinase ou glicoquinase) e a conversão de glicose-6-fosfato em glicose-1-fosfato pela fosfoglicomutase. A glicose-1-fosfato reage com UTP, pela UDP-glicose-pirofosforilase, originando UDP-glicose e PPi; a hidrólise do PPi pela pirofosfatase inorgânica desloca o equilíbrio e torna a etapa praticamente irreversível. A glicogênio sintase transfere o resíduo de glicose da UDP-glicose para uma extremidade não redutora da cadeia, e a enzima de ramificação cria ligações α(1→6), enquanto a glicogenina atua como primer inicial.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-034",
@@ -577,7 +577,7 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 1,
     explanation:
       "O material da aula lembra que a glicose pode ser oxidada pela via das pentoses-fosfato, produzindo ribose-5-fosfato para a síntese de ácidos nucleicos e NADPH. Na fase oxidativa, a glicose-6-fosfato desidrogenase reduz NADP+ a NADPH e há liberação de CO2, formando pentoses-fosfato; nas reações não oxidativas, essas pentoses podem ser recicladas em intermediários glicolíticos como frutose-6-fosfato e gliceraldeído-3-fosfato. O NADPH sustenta biossínteses redutoras (ácidos graxos, esteroides) e a glutationa reduzida, importante na defesa antioxidante das hemácias.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
   {
     id: "q-aufrb-bioq-carb-035",
@@ -594,6 +594,6 @@ export const QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB: Question[] = [
     correctIndex: 0,
     explanation:
       "Na fermentação alcoólica, o piruvato sofre descarboxilação pela piruvato-descarboxilase, originando acetaldeído e CO2. O acetaldeído é então reduzido a etanol pela álcool-desidrogenase, etapa que reoxida o NADH produzido na glicólise e regenera NAD+ para sustentar a própria glicólise. O rendimento é de apenas 2 ATP líquidos por glicose, muito menor que o da respiração aeróbia, e o CO2 liberado é o que faz a massa de pão crescer.",
-    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos, Profa. Cláudia Valle)",
+    source: "Aula UFRB — Carboidratos (Super Material de Carboidratos)",
   },
 ];

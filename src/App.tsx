@@ -31,8 +31,20 @@ function getInitialTheme(): boolean {
 
 function ModuleLoading() {
   return (
-    <div className="flex items-center justify-center py-20 text-sm text-slate-500 dark:text-slate-400">
-      Carregando módulo…
+    <div role="status" className="mx-auto flex max-w-3xl flex-col gap-3 py-10">
+      <span className="sr-only">Carregando módulo…</span>
+      <div
+        aria-hidden="true"
+        className="h-7 w-1/2 rounded-lg bg-slate-200/80 motion-safe:animate-pulse dark:bg-slate-800"
+      />
+      <div
+        aria-hidden="true"
+        className="h-4 w-3/4 rounded-lg bg-slate-200/60 motion-safe:animate-pulse dark:bg-slate-800/70"
+      />
+      <div
+        aria-hidden="true"
+        className="h-40 w-full rounded-2xl bg-slate-200/50 motion-safe:animate-pulse dark:bg-slate-800/50"
+      />
     </div>
   );
 }
@@ -55,15 +67,15 @@ export default function App() {
   const [exams, setExams] = useLocalStorageState<ExamPlan[]>('exams', SEED_EXAMS);
   const [pomodoroLogs, setPomodoroLogs] = useLocalStorageState<PomodoroLog[]>('pomodoro_logs', SEED_POMODORO_LOGS);
 
-  // Apply theme class to <html> and persist through the shared storage helper
+  // Apply theme class to <html>, sync the browser chrome color and persist through the shared storage helper.
+  // The inline script in index.html applies the same class before first paint to avoid a light flash.
   useEffect(() => {
     const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    root.classList.toggle('dark', isDark);
     saveStorage('theme', isDark ? 'dark' : 'light');
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', isDark ? '#020617' : '#f8fafc');
   }, [isDark]);
 
   // Keep theme in sync across open tabs.

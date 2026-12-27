@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
+import type { SubjectId } from '../types';
+import { SUBJECTS } from '../data/subjects';
+import { customValidate } from './validation';
 
 export const STORAGE_PREFIX = 'medbasic_hub_v1_';
 export const storageKey = (key: string): string => STORAGE_PREFIX + key;
@@ -17,6 +20,10 @@ export const IMPORTABLE_KEYS = [
 const DATA_KEYS: readonly string[] = IMPORTABLE_KEYS.filter((k) => k !== 'theme');
 const KNOWN_KEYS = new Set<string>(IMPORTABLE_KEYS);
 
+const SUBJECT_IDS = new Set<string>(SUBJECTS.map((s) => s.id));
+const QUESTION_DIFFICULTIES = new Set(['Fácil', 'Média', 'Difícil']);
+const CONFIDENCE_LEVELS = new Set(['baixa', 'media', 'alta']);
+
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === 'string';
@@ -24,33 +31,45 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isStrArray = (v: unknown): boolean => Array.isArray(v) && v.every(isStr);
 const optional = (v: unknown, predicate: (x: unknown) => boolean): boolean =>
   v === undefined || predicate(v);
+const isSubjectId = (v: unknown): v is SubjectId => isStr(v) && SUBJECT_IDS.has(v);
+const nonEmptyStr = (v: unknown): boolean => isStr(v) && v.trim().length > 0;
+const isISODate = (v: unknown): boolean => {
+  if (!isStr(v) || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const [y, m, d] = v.split('-').map(Number);
+  const parsed = new Date(y, m - 1, d);
+  return parsed.getFullYear() === y && parsed.getMonth() === m - 1 && parsed.getDate() === d;
+};
+const isParseableDate = (v: unknown): boolean => isStr(v) && !Number.isNaN(Date.parse(v));
 
 const isValidFlashcard = (v: unknown): boolean =>
   isRecord(v) &&
-  isStr(v.id) &&
-  isStr(v.front) &&
-  isStr(v.back) &&
-  isStr(v.dueDate) &&
-  optional(v.subject, isStr) &&
+  nonEmptyStr(v.id) &&
+  isSubjectId(v.subject) &&
+  nonEmptyStr(v.front) &&
+  nonEmptyStr(v.back) &&
+  isISODate(v.dueDate) &&
   optional(v.source, isStr) &&
   optional(v.lastReviewed, isStr) &&
   optional(v.tags, isStrArray) &&
   isNum(v.stability) &&
+  v.stability > 0 &&
   isNum(v.difficulty) &&
   isNum(v.reps) &&
   isNum(v.lapses);
 
 const isValidQuestion = (v: unknown): boolean =>
   isRecord(v) &&
-  isStr(v.id) &&
-  isStr(v.subject) &&
-  isStr(v.stem) &&
-  isStr(v.explanation) &&
+  nonEmptyStr(v.id) &&
+  isSubjectId(v.subject) &&
+  nonEmptyStr(v.stem) &&
+  nonEmptyStr(v.explanation) &&
   isStr(v.difficulty) &&
+  QUESTION_DIFFICULTIES.has(v.difficulty) &&
   optional(v.source, isStr) &&
   Array.isArray(v.options) &&
-  v.options.length >= 2 &&
-  v.options.every(isStr) &&
+  v.options.length >= 4 &&
+  v.options.length <= 5 &&
+  v.options.every(nonEmptyStr) &&
   typeof v.correctIndex === 'number' &&
   Number.isInteger(v.correctIndex) &&
   v.correctIndex >= 0 &&
@@ -58,40 +77,50 @@ const isValidQuestion = (v: unknown): boolean =>
 
 const isValidAttempt = (v: unknown): boolean =>
   isRecord(v) &&
-  isStr(v.questionId) &&
+  nonEmptyStr(v.questionId) &&
   isNum(v.selectedIndex) &&
+  Number.isInteger(v.selectedIndex) &&
+  v.selectedIndex >= 0 &&
+  v.selectedIndex <= 4 &&
   typeof v.isCorrect === 'boolean' &&
-  isStr(v.timestamp);
+  isParseableDate(v.timestamp);
 
 const isValidNote = (v: unknown): boolean =>
   isRecord(v) &&
-  isStr(v.id) &&
-  isStr(v.subject) &&
+  nonEmptyStr(v.id) &&
+  isSubjectId(v.subject) &&
   isStr(v.title) &&
   isStr(v.cues) &&
   isStr(v.content) &&
   isStr(v.summary) &&
-  isStr(v.updatedAt) &&
+  isParseableDate(v.updatedAt) &&
   optional(v.tags, isStrArray);
 
 const isValidExam = (v: unknown): boolean =>
   isRecord(v) &&
-  isStr(v.id) &&
-  isStr(v.subject) &&
-  isStr(v.title) &&
-  isStr(v.examDate) &&
+  nonEmptyStr(v.id) &&
+  isSubjectId(v.subject) &&
+  nonEmptyStr(v.title) &&
+  isISODate(v.examDate) &&
   Array.isArray(v.topics) &&
   v.topics.every(
     (t) =>
       isRecord(t) &&
-      isStr(t.id) &&
-      isStr(t.name) &&
+      nonEmptyStr(t.id) &&
+      nonEmptyStr(t.name) &&
       isStr(t.confidence) &&
+      CONFIDENCE_LEVELS.has(t.confidence) &&
       typeof t.done === 'boolean'
   );
 
 const isValidPomodoroLog = (v: unknown): boolean =>
-  isRecord(v) && isStr(v.id) && isStr(v.subject) && isNum(v.minutes) && isStr(v.completedAt);
+  isRecord(v) &&
+  nonEmptyStr(v.id) &&
+  isSubjectId(v.subject) &&
+  isNum(v.minutes) &&
+  v.minutes > 0 &&
+  v.minutes <= 600 &&
+  isParseableDate(v.completedAt);
 
 const ITEM_VALIDATORS: Record<string, (item: unknown) => boolean> = {
   flashcards: isValidFlashcard,
@@ -121,11 +150,12 @@ export function loadStorage<T>(key: string, fallback: T): T {
   }
 }
 
-export function saveStorage<T>(key: string, value: T): void {
+export function saveStorage<T>(key: string, value: T): boolean {
   try {
     localStorage.setItem(storageKey(key), JSON.stringify(value));
+    return true;
   } catch {
-    // ignore quota errors
+    return false;
   }
 }
 
@@ -193,33 +223,60 @@ export function exportAllData(): string {
   return JSON.stringify(dump, null, 2);
 }
 
+/**
+ * Restore a backup atomically from the app's point of view:
+ * 1. validate every entry and item before touching localStorage;
+ * 2. snapshot existing known keys;
+ * 3. write new entries, then remove obsolete known keys;
+ * 4. on any write failure, roll back to the snapshot and return false.
+ * A backup without `theme` keeps the current theme.
+ */
 export function importAllData(jsonStr: string): boolean {
   try {
     const parsed: unknown = JSON.parse(jsonStr);
     if (!isRecord(parsed)) return false;
     const entries = Object.entries(parsed).filter(([k]) => KNOWN_KEYS.has(k));
     if (!entries.some(([k]) => DATA_KEYS.includes(k))) return false;
-
-    // Validate ALL entries and ALL items before touching localStorage.
     for (const [k, v] of entries) {
       if (!isValidPersisted(k, v)) return false;
     }
 
+    const snapshot = new Map<string, string>();
+    for (const key of KNOWN_KEYS) {
+      const previous = localStorage.getItem(storageKey(key));
+      if (previous !== null) snapshot.set(key, previous);
+    }
+
     const presentKeys = new Set(entries.map(([k]) => k));
-    // Remove existing known keys before restoring so stale data is not merged in.
-    // Preserve the current theme when the backup does not include a theme key.
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const existing = localStorage.key(i);
-      if (!existing || !existing.startsWith(STORAGE_PREFIX)) continue;
-      const bareKey = existing.slice(STORAGE_PREFIX.length);
-      if (KNOWN_KEYS.has(bareKey) && (bareKey !== 'theme' || presentKeys.has('theme'))) {
-        localStorage.removeItem(existing);
+    const writtenKeys: string[] = [];
+    try {
+      for (const [k, v] of entries) {
+        localStorage.setItem(storageKey(k), JSON.stringify(v));
+        writtenKeys.push(k);
       }
+      for (const key of KNOWN_KEYS) {
+        if (presentKeys.has(key)) continue;
+        if (key === 'theme') continue; // keep current theme when backup omits it
+        localStorage.removeItem(storageKey(key));
+      }
+      return true;
+    } catch {
+      // Roll back to the pre-import snapshot (best effort, never leave a half-restored state).
+      for (const key of KNOWN_KEYS) {
+        try {
+          const full = storageKey(key);
+          const previous = snapshot.get(key);
+          if (previous === undefined) {
+            if (writtenKeys.includes(key)) localStorage.removeItem(full);
+          } else if (localStorage.getItem(full) !== previous) {
+            localStorage.setItem(full, previous);
+          }
+        } catch {
+          // ignore rollback errors on individual keys
+        }
+      }
+      return false;
     }
-    for (const [k, v] of entries) {
-      localStorage.setItem(storageKey(k), JSON.stringify(v));
-    }
-    return true;
   } catch {
     return false;
   }

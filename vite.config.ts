@@ -12,7 +12,8 @@ export default defineConfig(({ mode }) => ({
       output: {
         codeSplitting: {
           groups: [
-            { name: 'charts', test: /[\\/]node_modules[\\/](recharts|d3-)/ },
+            // Only the question bank gets a manual group: it is large and loaded on demand.
+            // (No group for recharts: grouping it pulled the shared React runtime into a preloaded chunk.)
             { name: 'question-bank-aulas', test: /[\\/]src[\\/]data[\\/]questions[\\/]aulas/, priority: 2 },
             { name: 'question-bank', test: /[\\/]src[\\/]data[\\/]questions[\\/]/, priority: 1 },
           ],

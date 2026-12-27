@@ -31,8 +31,8 @@ Como calcular t½?
 Qual o efeito de primeira passagem?`,
     content: `### Parâmetros essenciais
 - **Biodisponibilidade (F)**: fração da dose que atinge a circulação sistêmica inalterada (IV = 1,0).
-- **Volume de distribuição (Vd)**: relaciona quantidade no corpo à concentração plasmática ($V_d = \\text{Dose} / C_0$).
-- **Meia-vida (t½)**: $t_{1/2} = \\frac{0,693 \\times V_d}{CL}$.
+- **Volume de distribuição (Vd)**: relaciona quantidade no corpo à concentração plasmática (Vd = Dose / C₀).
+- **Meia-vida (t½)**: t½ = (0,693 × Vd) / CL.
 - **Estado de equilíbrio (steady state)**: alcançado após **4 a 5 meias-vidas**.`,
     summary:
       'Dose de ataque depende principalmente do Vd; dose de manutenção depende principalmente do clearance (CL).',
