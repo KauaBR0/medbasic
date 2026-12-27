@@ -4,13 +4,19 @@ Hub de estudos **local-first** para o **ciclo básico de medicina (BR)**. Reúne
 
 > **Uso educacional.** Não substitui orientação profissional nem deve ser usado para diagnóstico ou conduta clínica. Imagens e fórmulas são didáticas; revise sempre fontes e diretrizes oficiais.
 
+## Site publicado
+
+- **Acesse:** https://nayr-rc.github.io/medbasic/
+- O deploy é automático pelo GitHub Pages (`.github/workflows/deploy-pages.yml`) a cada push na branch `main`; também pode ser disparado manualmente em **Actions → Deploy to GitHub Pages → Run workflow**.
+- O build de produção usa o subcaminho `/medbasic/` (definido em `vite.config.ts`). No `npm run dev` o site fica em `http://localhost:5173/` e no `npm run preview` em `http://localhost:4173/medbasic/`.
+
 ## Como rodar
 
 ```bash
 npm install
-npm run dev       # servidor de desenvolvimento
-npm run build     # checagem TypeScript + build de produção
-npm run preview   # prévia do build
+npm run dev       # servidor de desenvolvimento (http://localhost:5173/)
+npm run build     # checagem TypeScript + build de produção (base /medbasic/)
+npm run preview   # prévia do build (http://localhost:4173/medbasic/)
 npm run lint      # oxlint
 ```
 

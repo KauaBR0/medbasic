@@ -2,7 +2,10 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // GitHub Pages project site: https://nayr-rc.github.io/medbasic/
+  // Production build (and preview) use the /medbasic/ subpath; dev stays at /.
+  base: mode === 'production' ? '/medbasic/' : '/',
   plugins: [react(), tailwindcss()],
   build: {
     rolldownOptions: {
@@ -17,4 +20,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
