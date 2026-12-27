@@ -69,6 +69,19 @@ Tudo fica no navegador, em `localStorage`, sob o prefixo `medbasic_hub_v1_` (fla
 
 No rodapé da barra lateral, use **Backup** para baixar um JSON com seus dados e **Restaurar** para importá-lo. A restauração valida as chaves e os tipos antes de substituir os dados locais.
 
+## Equipe de subagentes (OpenCode)
+
+As definições ficam versionadas em `.opencode/agents/` (e disponíveis em escopo global em `~/.config/opencode/agents/` nesta máquina). Para acionar, peça ao agente principal pelo nome — por exemplo: *"use o `revisor-codigo` para revisar o projeto"* — ou mencione `@revisor-codigo`.
+
+| Subagente | Papel | Permissões |
+|---|---|---|
+| `revisor-codigo` | Revisão independente **desde o zero**: correção, dados/localStorage, segurança, acessibilidade, performance, coerência README × código. Entrega achados por severidade com `arquivo:linha`. | Somente leitura; nega edição/subagentes; shell restrito a `git status/diff/log` e `npm.cmd run lint/build`. |
+| `corretor` | Engenheiro de correção: aplica a menor mudança segura para cada achado, preserva schema/backup local e valida com lint/build/verificações direcionadas. | Pode ler, editar e rodar shell; não faz commit nem push. |
+| `tech-lead` | Tech lead de produto e engenharia: diagnostica o produto, propõe melhorias priorizadas por impacto × esforço, roadmap e o que **não** fazer agora. | Somente leitura; nega edição/subagentes; shell restrito a `git status/log` e `npm.cmd run lint/build`. |
+| `tech-lead-frontend` | Tech lead de frontend e design: audita UI/UX, design system, acessibilidade, responsividade e performance; pode implementar melhorias visuais coesas quando solicitado. | Pode ler, editar e rodar shell; não faz commit nem push. |
+
+Fluxo sugerido: rodar `revisor-codigo`, `tech-lead` e `tech-lead-frontend` (auditoria) → priorizar → `corretor` aplica correções de lógica/segurança/dados e `tech-lead-frontend` aplica o polimento visual → validar `npm.cmd run lint` + `npm.cmd run build` + preview → o agente principal revisa o diff, commita e faz push (o que dispara o deploy no GitHub Pages).
+
 ## Aviso
 
 Fins exclusivamente educacionais para estudo do ciclo básico. **Não substitui orientação profissional e não deve ser usado para diagnóstico ou decisão clínica.** Imagens, casos e fórmulas são simplificados/didáticos; revise sempre fontes, literatura e diretrizes atualizadas antes de qualquer aplicação real.
