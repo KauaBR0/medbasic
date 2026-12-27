@@ -28,12 +28,34 @@ npm run lint      # oxlint
 10. **Casos Clínicos** — raciocínio fisiopatológico em etapas com pistas e feedback.
 11. **Estudo com IA (Em breve)** — slot reservado para futura integração; o contrato tipado está em `src/lib/ai.ts` (`AiDraft`, `AiGenerateRequest`, `AiGenerateResult`, `StudyAiProvider`, `NOT_CONFIGURED`). Nenhuma chamada de LLM, geração local ou chave de API está ativa.
 
+## Banco de questões
+
+O QBank já abre com **445 questões** embutidas, todas com 5 alternativas, gabarito comentado e fonte:
+
+| Origem (filtro no QBank) | Qtd. | Onde fica |
+|---|---:|---|
+| Banco geral do ciclo básico (9 disciplinas) | 220 | `src/data/seedQuestions.ts` + `src/data/questions/*.ts` (exceto `aulas*`) |
+| **Minhas aulas · UFRB** (1º e 2º semestres) | 225 | `src/data/questions/aulas*.ts` |
+
+As questões de **Minhas aulas** foram montadas a partir dos seus próprios arquivos:
+- **Farmacologia — Biointeração I (UFRB):** 30 questões de Farmacocinética, Farmacodinâmica e Introdução à Farmacologia.
+- **Embriologia — Morfofuncionais II (UFRB):** 70 questões das semanas 1–9, placenta/membranas, anomalias congênitas, sistema reprodutor e 20 convertidas do *Estudo Dirigido UFRB* (gabarito conferido a partir dos slides e da literatura).
+- **1º semestre — Biociências, Genética/Bioquímica e Propedêutica:** 35 questões (inclui as 10 do resumo de mitose/meiose/apoptose com gabarito convertidas; termodinâmica, MASLD, adiponectina e anamnese).
+- **Bioquímica — Carboidratos:** 35 questões (21 originais dos Super Materiais de Carboidratos + 14 convertidas de provas antigas UFRB: 8 da 2ª Avaliação de Bioquímica Básica 2026.1 e 6 da 2ª Prova de Ciências Morfofuncionais I 2024.1; questões com figura foram puladas).
+- **Bioquímica — Lipídios e Proteínas:** 35 questões originais dos Super Materiais de Lipídios/Proteínas (Introdução e Metabolismo/Catabolismo) e de `Lipídios.pdf` (classificação, ácidos graxos, lipoproteínas, beta-oxidação, aminoácidos, estrutura de proteínas, hemoglobina, colágeno).
+- **Sistema Tampão e Transporte pela Membrana:** 20 questões originais (12 de Sistema Tampão + 8 de Transporte através da membrana celular).
+
+Distribuição atual por disciplina: Bioquímica 120 · Embriologia 93 · Farmacologia 55 · Fisiologia 42 · Histologia 37 · Anatomia 26 · Patologia 25 · Microbiologia 24 · Imunologia 23.
+
+**Para ampliar no futuro:** cada questão é um objeto `Question` (`id`, `subject`, `difficulty`, `stem`, `options[5]`, `correctIndex`, `explanation`, `source`). Basta adicionar um arquivo em `src/data/questions/` e importá-lo em `src/data/questions/index.ts` — o app mescla automaticamente apenas os IDs novos no `localStorage` de quem já usa, sem sobrescrever questões próprias. Para o filtro “Minhas aulas”, use IDs com prefixo `q-aufrb-`.
+
 ## Como conseguir / adicionar questões
 
-- O app já inclui **questões didáticas originais de exemplo** em `src/data/seedQuestions.ts` (20 MCQs cobrindo as 9 disciplinas do ciclo básico) para começar a estudar agora.
-- Para o dia a dia, adicione questões das suas aulas, listas próprias, resumos e grupos de estudo pelo botão **Nova questão** dentro do QBank (disciplina, dificuldade, enunciado, 4–5 alternativas, gabarito, comentário e fonte). Questões adicionadas por você podem ser excluídas no próprio card.
-- Você também pode restaurar seu JSON via **Backup / Restaurar** no menu lateral (somente chaves conhecidas e formatos válidos são aceitos).
+- Use o filtro **Origem** no topo do QBank (`Todas`, `Minhas aulas · UFRB`, `Banco geral`, `Adicionadas por mim`) e o filtro por disciplina.
+- Para o dia a dia, adicione questões das suas listas, professor e grupos de estudo pelo botão **Nova questão** (disciplina, dificuldade, enunciado, 4–5 alternativas, gabarito, comentário e fonte). Questões adicionadas por você podem ser excluídas no próprio card.
+- Você também pode restaurar seu JSON via **Backup / Restaurar** no menu lateral (somente chaves conhecidas e formatos válidos são aceitos; backup inválido é recusado sem apagar seus dados).
 - Este projeto **não distribui nem incentiva copiar bancos comerciais protegidos** (UWorld/AMBOSS/etc.). Use fontes que você tem direito de estudar e sempre confira o gabarito com o material oficial.
+- Questões montadas a partir de material de aula são **didáticas e devem ser conferidas** com os slides/livros oficiais antes de usar como gabarito de prova.
 
 ## Dados e backup
 

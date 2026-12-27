@@ -286,6 +286,7 @@ export function QBank({ questions, setQuestions, attempts, setAttempts }: QBankP
                       setNewOptions((prev) => prev.map((v, j) => (j === i ? e.target.value : v)))
                     }
                     placeholder={`Alternativa ${String.fromCharCode(65 + i)}`}
+                    aria-label={`Alternativa ${String.fromCharCode(65 + i)}`}
                     className={INPUT_CLS}
                   />
                 </div>

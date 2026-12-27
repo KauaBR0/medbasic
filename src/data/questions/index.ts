@@ -13,6 +13,9 @@ import { QUESTIONS_AULAS_1SEMESTRE_UFRB } from './aulasPrimeiroSemestreUfrb';
 import { QUESTIONS_AULAS_FARMACOLOGIA_UFRB } from './aulasFarmacologiaUfrb';
 import { QUESTIONS_AULAS_EMBRIOLOGIA_UFRB_1 } from './aulasEmbriologiaUfrb1';
 import { QUESTIONS_AULAS_EMBRIOLOGIA_UFRB_2 } from './aulasEmbriologiaUfrb2';
+import { QUESTIONS_AULAS_BIOQ_TAMPAO_MEMBRANA_UFRB } from './aulasBioquimicaTampaoMembranaUfrb';
+import { QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB } from './aulasBioquimicaCarboidratosUfrb';
+import { QUESTIONS_AULAS_BIOQ_LIPIDIOS_PROTEINAS_UFRB } from './aulasBioquimicaLipidiosProteinasUfrb';
 
 /**
  * Built-in question bank: original didactic MCQs covering the 9 ciclo-básico
@@ -34,6 +37,9 @@ export const BUILT_IN_QUESTIONS: Question[] = [
   ...QUESTIONS_AULAS_FARMACOLOGIA_UFRB,
   ...QUESTIONS_AULAS_EMBRIOLOGIA_UFRB_1,
   ...QUESTIONS_AULAS_EMBRIOLOGIA_UFRB_2,
+  ...QUESTIONS_AULAS_BIOQ_TAMPAO_MEMBRANA_UFRB,
+  ...QUESTIONS_AULAS_BIOQ_CARBOIDRATOS_UFRB,
+  ...QUESTIONS_AULAS_BIOQ_LIPIDIOS_PROTEINAS_UFRB,
 ];
 
 /** Append any built-in questions missing from an older saved bank, without duplicating IDs. */
