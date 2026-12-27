@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import type { SubjectId } from '../types';
 import { SUBJECTS } from '../data/subjects';
-import { customValidate } from './validation';
 
 export const STORAGE_PREFIX = 'medbasic_hub_v1_';
 export const storageKey = (key: string): string => STORAGE_PREFIX + key;
