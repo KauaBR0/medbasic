@@ -15,7 +15,7 @@ const Radiology = lazy(() => import('./pages/Radiology').then((m) => ({ default:
 const Simulations = lazy(() => import('./pages/Simulations').then((m) => ({ default: m.Simulations })));
 const StudyAI = lazy(() => import('./pages/StudyAI').then((m) => ({ default: m.StudyAI })));
 
-import { loadStorage, saveStorage, storageKey } from './lib/storage';
+import { exportAllData, loadStorage, saveStorage, storageKey } from './lib/storage';
 import { useSupabaseAuth } from './lib/auth';
 import {
   initializeUserData,
@@ -155,6 +155,22 @@ function AuthenticatedWorkspace({ userId, email }: { userId: string; email: stri
           className="min-h-10 cursor-pointer rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
         >
           Tentar novamente
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            const url = URL.createObjectURL(
+              new Blob([exportAllData(userId)], { type: 'application/json' })
+            );
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'medbasic-copia-local.json';
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+          className="min-h-10 cursor-pointer rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          Baixar cópia local
         </button>
         <button
           type="button"
