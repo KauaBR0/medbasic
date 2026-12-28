@@ -18,8 +18,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      # Valores publicos por design (vao no bundle); o acesso aos dados e protegido por RLS.
+      # Variaveis do repositorio, se existirem, tem prioridade. Nunca coloque a service_role aqui.
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://wmissldjunkkmmlqoupl.supabase.co' }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_IQuf3o_z7YMD7_J3yQ0oMg_FKkES4Ju' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
