@@ -290,15 +290,6 @@ export function QBank({
           : 'text-emerald-700 dark:text-emerald-300',
     },
     {
-      label: 'Taxa de erro',
-      value: formatRate(stats.errorRate),
-      hint: `${stats.wrongAttempts} ${stats.wrongAttempts === 1 ? 'erro' : 'erros'}`,
-      valueClass:
-        stats.errorRate === null
-          ? 'text-slate-400 dark:text-slate-500'
-          : 'text-rose-700 dark:text-rose-300',
-    },
-    {
       label: 'Total de respostas',
       value: String(stats.totalAttempts),
       hint: `${stats.correctAttempts} ${stats.correctAttempts === 1 ? 'acerto' : 'acertos'} · ${
@@ -683,13 +674,11 @@ export function QBank({
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {summaryCards.map((card, index) => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {summaryCards.map((card) => (
               <div
                 key={card.label}
-                className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 ${
-                  index === summaryCards.length - 1 ? 'col-span-2 sm:col-span-1' : ''
-                }`}
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
               >
                 <div className="min-h-8 text-xs font-semibold uppercase leading-tight tracking-wider text-slate-500 dark:text-slate-400">
                   {card.label}
@@ -726,7 +715,7 @@ export function QBank({
                     stats.correctAttempts === 1 ? 'acerto' : 'acertos'
                   } (${formatRate(stats.accuracyRate)}) e ${stats.wrongAttempts} ${
                     stats.wrongAttempts === 1 ? 'erro' : 'erros'
-                  } (${formatRate(stats.errorRate)}).`}
+                  }.`}
                   className="flex h-4 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
                 >
                   {stats.correctAttempts > 0 && (
@@ -760,7 +749,7 @@ export function QBank({
                     />
                     Erros
                     <span className="font-semibold tabular-nums text-rose-700 dark:text-rose-300">
-                      {stats.wrongAttempts} ({formatRate(stats.errorRate)})
+                      {stats.wrongAttempts}
                     </span>
                   </span>
                 </div>
@@ -808,7 +797,7 @@ export function QBank({
                           />
                         )}
                       </div>
-                      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4">
+                      <dl className="mt-3 grid grid-cols-3 gap-x-4 gap-y-2 text-xs">
                         <div>
                           <dt className="text-slate-500 dark:text-slate-400">Acertos</dt>
                           <dd className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
@@ -825,12 +814,6 @@ export function QBank({
                           <dt className="text-slate-500 dark:text-slate-400">Taxa de acerto</dt>
                           <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">
                             {formatRate(row.accuracyRate)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-slate-500 dark:text-slate-400">Taxa de erro</dt>
-                          <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">
-                            {formatRate(row.errorRate)}
                           </dd>
                         </div>
                       </dl>

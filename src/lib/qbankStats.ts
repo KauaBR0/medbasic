@@ -12,7 +12,6 @@ export interface SubjectMetric {
   correctAttempts: number;
   wrongAttempts: number;
   accuracyRate: number;
-  errorRate: number;
 }
 
 export interface QBankStats {
@@ -26,7 +25,6 @@ export interface QBankStats {
   pendingWrongCount: number;
   /** Percentage (0-100) over all valid attempts; null when there are none. */
   accuracyRate: number | null;
-  errorRate: number | null;
   /** Only subjects with at least one valid attempt. */
   bySubject: SubjectMetric[];
 }
@@ -122,7 +120,6 @@ export function computeQBankStats(
         correctAttempts: bucket.correct,
         wrongAttempts: wrong,
         accuracyRate: rate(bucket.correct, bucket.total) ?? 0,
-        errorRate: rate(wrong, bucket.total) ?? 0,
       };
     })
     .sort(
@@ -138,7 +135,6 @@ export function computeQBankStats(
     answeredQuestions: answered.size,
     pendingWrongCount,
     accuracyRate: rate(correctAttempts, totalAttempts),
-    errorRate: rate(wrongAttempts, totalAttempts),
     bySubject,
   };
 }

@@ -39,7 +39,7 @@ const SUBJECTS: Subject[] = [
   subject('bioquimica', 'Bioquímica'),
 ];
 
-test('sem tentativas: taxas nulas, contadores zerados e nenhum erro pendente', () => {
+test('sem tentativas: taxa de acerto nula, contadores zerados e nenhum erro pendente', () => {
   const questions = [question('q1', 'anatomia'), question('q2', 'fisiologia')];
   const stats = computeQBankStats(questions, [], SUBJECTS);
 
@@ -49,13 +49,12 @@ test('sem tentativas: taxas nulas, contadores zerados e nenhum erro pendente', (
   assert.equal(stats.answeredQuestions, 0);
   assert.equal(stats.pendingWrongCount, 0);
   assert.equal(stats.accuracyRate, null);
-  assert.equal(stats.errorRate, null);
   assert.deepEqual(stats.bySubject, []);
   assert.equal(getWrongQuestionIds(questions, []).size, 0);
   assert.deepEqual(getPendingWrongQuestions(questions, []), []);
 });
 
-test('calcula taxas de acerto e erro sobre todas as tentativas válidas', () => {
+test('calcula a taxa de acerto sobre todas as tentativas válidas', () => {
   const questions = [
     question('q1', 'anatomia'),
     question('q2', 'fisiologia'),
@@ -75,7 +74,6 @@ test('calcula taxas de acerto e erro sobre todas as tentativas válidas', () => 
   assert.equal(stats.answeredQuestions, 3);
   assert.equal(stats.pendingWrongCount, 1);
   assert.equal(stats.accuracyRate, 75);
-  assert.equal(stats.errorRate, 25);
 });
 
 test('múltiplas tentativas na mesma questão: só a última define o erro pendente', () => {
@@ -103,7 +101,6 @@ test('múltiplas tentativas na mesma questão: só a última define o erro pende
   assert.equal(stats.answeredQuestions, 3);
   assert.equal(stats.pendingWrongCount, 2);
   assert.equal(stats.accuracyRate, 33);
-  assert.equal(stats.errorRate, 67);
   assert.deepEqual([...getWrongQuestionIds(questions, attempts)].sort(), ['q1', 'q3']);
   assert.deepEqual(
     getPendingWrongQuestions(questions, attempts).map((item) => [
@@ -129,7 +126,6 @@ test('acertar todas as questões zera os erros pendentes', () => {
   assert.equal(stats.totalAttempts, 3);
   assert.equal(stats.pendingWrongCount, 0);
   assert.equal(stats.accuracyRate, 67);
-  assert.equal(stats.errorRate, 33);
   assert.equal(stats.answeredQuestions, 2);
   assert.equal(getWrongQuestionIds(questions, attempts).size, 0);
   assert.deepEqual(getPendingWrongQuestions(questions, attempts), []);
@@ -150,7 +146,6 @@ test('tentativas órfãs (questões removidas) são ignoradas', () => {
   assert.equal(stats.answeredQuestions, 1);
   assert.equal(stats.pendingWrongCount, 1);
   assert.equal(stats.accuracyRate, 0);
-  assert.equal(stats.errorRate, 100);
   assert.deepEqual([...getWrongQuestionIds(questions, attempts)], ['q1']);
   assert.deepEqual(
     stats.bySubject.map((row) => [row.subjectId, row.totalAttempts]),
@@ -165,7 +160,6 @@ test('tentativas órfãs (questões removidas) são ignoradas', () => {
   );
   assert.equal(onlyOrphans.totalAttempts, 0);
   assert.equal(onlyOrphans.accuracyRate, null);
-  assert.equal(onlyOrphans.errorRate, null);
   assert.equal(onlyOrphans.pendingWrongCount, 0);
   assert.deepEqual(onlyOrphans.bySubject, []);
 });
@@ -200,7 +194,6 @@ test('desempenho por disciplina usa nomes de subjects e inclui só disciplinas c
       correctAttempts: row.correctAttempts,
       wrongAttempts: row.wrongAttempts,
       accuracyRate: row.accuracyRate,
-      errorRate: row.errorRate,
     })),
     [
       {
@@ -210,7 +203,6 @@ test('desempenho por disciplina usa nomes de subjects e inclui só disciplinas c
         correctAttempts: 2,
         wrongAttempts: 1,
         accuracyRate: 67,
-        errorRate: 33,
       },
       {
         subjectId: 'cardiologia',
@@ -219,7 +211,6 @@ test('desempenho por disciplina usa nomes de subjects e inclui só disciplinas c
         correctAttempts: 1,
         wrongAttempts: 0,
         accuracyRate: 100,
-        errorRate: 0,
       },
       {
         subjectId: 'fisiologia',
@@ -228,7 +219,6 @@ test('desempenho por disciplina usa nomes de subjects e inclui só disciplinas c
         correctAttempts: 0,
         wrongAttempts: 1,
         accuracyRate: 0,
-        errorRate: 100,
       },
     ]
   );

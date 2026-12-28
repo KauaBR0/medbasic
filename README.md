@@ -25,7 +25,7 @@ npm test          # testes de mesclagem entre aparelhos, métricas do QBank e im
 
 1. **Visão Geral** — painel com cards pendentes, aproveitamento, progresso por disciplina, próximas provas, onboarding e opção de carregar/remover dados de exemplo.
 2. **Flashcards (FSRS)** — revisão espaçada inspirada no FSRS4Anki, por disciplina; "Errei" recoloca o card no fim da fila, é possível reagendar o filtro ativo para praticar livremente e importar baralhos do Anki (`.apkg` ou `.txt`, processados no navegador).
-3. **Banco de Questões (QBank)** — modo Tutor com trava contra duplo clique, gabarito comentado, caderno de erros, filtros por origem/disciplina, formulário "Nova questão" e aba **Métricas** (taxas de acerto/erro, desempenho por disciplina e revisão das questões erradas).
+3. **Banco de Questões (QBank)** — modo Tutor com trava contra duplo clique, gabarito comentado, caderno de erros, filtros por origem/disciplina, formulário "Nova questão" e aba **Métricas** (taxa de acerto, desempenho por disciplina e revisão das questões erradas).
 4. **Notas Cornell** — Cues + anotações em Markdown + resumo, modo active recall, pastas por disciplina e transcrição local de voz (processada no dispositivo, anexada à nota só após confirmação).
 5. **Planner & Pomodoro** — provas e tópicos por confiança (com contagem regressiva validada) e timer de foco por disciplina baseado em horário-alvo (não perde precisão com a aba em segundo plano), com aviso/notificação ao concluir.
 6. **Agenda Acadêmica** — compromissos com data/hora, categoria, detalhes e lembretes locais.
@@ -80,7 +80,7 @@ Distribuição atual por disciplina: Bioquímica 120 · Embriologia 93 · Farmac
 
 ### Métricas e revisão de erros
 
-- A aba **Métricas** resume todas as tentativas válidas do banco: taxa de acerto e de erro (com contagem de acertos/erros), total de respostas, questões respondidas, erros pendentes, barra acertos × erros e desempenho por disciplina (somente disciplinas com tentativas). Sem tentativas, as taxas aparecem como “—”.
+- A aba **Métricas** resume todas as tentativas válidas do banco: taxa de acerto (com contagem de acertos e erros), total de respostas, questões respondidas, erros pendentes, barra acertos × erros e desempenho por disciplina (somente disciplinas com tentativas). Sem tentativas, a taxa aparece como “—”.
 - **Erros pendentes** são as questões cuja última tentativa válida foi incorreta. A lista do painel mostra a data da última tentativa, e o botão **Ver e refazer questões erradas (N)** limpa os filtros e abre o modo **Erros** para refazer só essas questões; ao acertar, a questão sai da lista de erros pendentes. O modo Erros também mantém os filtros de origem/disciplina disponíveis e tem um atalho **Ver métricas**.
 - Tentativas de questões que não existem mais no banco são ignoradas nos cálculos. A lógica fica em `src/lib/qbankStats.ts`, com testes em `tests/qbankStats.test.ts`.
 
