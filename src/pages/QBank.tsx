@@ -66,6 +66,7 @@ export function QBank({
   const focusQuestionRef = useRef(false);
   const focusMetricsRef = useRef(false);
   const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLParagraphElement>(null);
   const metricsHeadingRef = useRef<HTMLHeadingElement>(null);
 
@@ -112,13 +113,30 @@ export function QBank({
   const q = selected
     ? questions.find((item) => item.id === selected.questionId) ?? poolQuestion
     : poolQuestion;
-  const answeredIndex = selected?.questionId === q?.id ? selected.selectedIndex : null;
+  const answeredIndex =
+    selected && q && selected.questionId === q.id ? selected.selectedIndex : null;
 
-  // Move focus to the feedback button after answering, and back to the question
+  // In "Erros" mode, answering correctly removes the question from `pool` right away.
+  // Resolve the next item from the current queue so advancing skips nothing, and
+  // hide the next button when the queue is exhausted.
+  const selectedPoolIndex = selected
+    ? pool.findIndex((item) => item.id === selected.questionId)
+    : -1;
+  const nextQuestionIndex =
+    selected && pool.length > 0
+      ? selectedPoolIndex >= 0
+        ? (selectedPoolIndex + 1) % pool.length
+        : currentIdx % pool.length
+      : null;
+  const hasNextQuestion = nextQuestionIndex !== null;
+
+  // Move focus to the feedback action after answering, and back to the question
   // after advancing, so keyboard users never lose their place.
   useEffect(() => {
-    if (answeredIndex !== null) nextButtonRef.current?.focus();
-  }, [answeredIndex, q?.id]);
+    if (answeredIndex !== null) {
+      (nextButtonRef.current ?? feedbackRef.current)?.focus();
+    }
+  }, [answeredIndex, q?.id, hasNextQuestion]);
 
   useEffect(() => {
     if (!selected && focusQuestionRef.current) {
@@ -154,10 +172,11 @@ export function QBank({
   };
 
   const handleNext = () => {
+    if (nextQuestionIndex === null) return;
     answerLockRef.current = false;
     focusQuestionRef.current = true;
     setSelected(null);
-    setCurrentIdx((i) => (i + 1) % Math.max(1, pool.length));
+    setCurrentIdx(nextQuestionIndex);
   };
 
   const handleClearHistory = () => {
@@ -986,9 +1005,11 @@ export function QBank({
 
           {answeredIndex !== null && (
             <div
+              ref={feedbackRef}
               role="status"
               aria-live="polite"
-              className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950"
+              tabIndex={-1}
+              className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 outline-none dark:border-slate-800 dark:bg-slate-950"
             >
               <div className="mb-1 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                 Comentário / Gabarito ({String.fromCharCode(65 + q.correctIndex)})
@@ -1002,14 +1023,22 @@ export function QBank({
                 </p>
               )}
               <div className="mt-4 flex justify-end">
-                <button
-                  ref={nextButtonRef}
-                  type="button"
-                  onClick={handleNext}
-                  className="min-h-10 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
-                >
-                  Próxima questão →
-                </button>
+                {hasNextQuestion ? (
+                  <button
+                    ref={nextButtonRef}
+                    type="button"
+                    onClick={handleNext}
+                    className="min-h-10 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                  >
+                    Próxima questão →
+                  </button>
+                ) : (
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    {viewMode === 'erros' && pool.length === 0
+                      ? 'Você concluiu a fila de erros.'
+                      : 'Não há mais questões na fila.'}
+                  </p>
+                )}
               </div>
             </div>
           )}
