@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, RotateCcw, Trash2, CheckCircle2, Eye } from 'lucide-react';
+import { Plus, RotateCcw, Trash2, CheckCircle2, Eye, Upload } from 'lucide-react';
 import type { Flashcard, FsrsRating, Subject, SubjectId } from '../types';
 import { isDueToday, previewIntervalLabel, scheduleCard, todayISO } from '../lib/fsrs';
 import { formatDateBR } from '../lib/format';
 import { ModuleHeader } from '../components/ModuleHeader';
 import { SubjectBadge } from '../components/SubjectBadge';
 import { SubjectManager, type SubjectManagementProps } from '../components/SubjectManager';
+import { AnkiImportDialog } from '../components/AnkiImportDialog';
 
 interface FlashcardsProps extends SubjectManagementProps {
   cards: Flashcard[];
@@ -33,6 +34,7 @@ export function Flashcards({
   );
   const [mode, setMode] = useState<'review' | 'browse' | 'create'>('review');
   const [showAnswer, setShowAnswer] = useState(false);
+  const [ankiOpen, setAnkiOpen] = useState(false);
 
   // Create form
   const [subject, setSubject] = useState<SubjectId>(subjects[0]?.id ?? 'fisiologia');
@@ -125,6 +127,13 @@ export function Flashcards({
     setShowAnswer(false);
   };
 
+  const handleAnkiApply = (finalCards: Flashcard[], distinctSubjects: SubjectId[]) => {
+    setCards(finalCards);
+    setFilterSubject(distinctSubjects.length === 1 ? distinctSubjects[0] : 'all');
+    setMode('browse');
+    setShowAnswer(false);
+  };
+
   const ratings: { value: FsrsRating; label: string; cls: string }[] = [
     { value: 1, label: 'Errei', cls: 'bg-rose-700 hover:bg-rose-800 text-white' },
     { value: 2, label: 'Difícil', cls: 'bg-amber-700 hover:bg-amber-800 text-white' },
@@ -165,6 +174,14 @@ export function Flashcards({
                 Todos ({filtered.length})
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setAnkiOpen(true)}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <Upload className="h-4 w-4" />
+              Importar do Anki
+            </button>
             <button
               type="button"
               onClick={() => setMode('create')}
@@ -276,14 +293,24 @@ export function Flashcards({
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Crie seu primeiro flashcard para começar a revisar. Seus dados começam zerados.
               </p>
-              <button
-                type="button"
-                onClick={() => setMode('create')}
-                className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
-              >
-                <Plus className="h-4 w-4" />
-                Criar primeiro flashcard
-              </button>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMode('create')}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" />
+                  Criar primeiro flashcard
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAnkiOpen(true)}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  <Upload className="h-4 w-4" />
+                  Importar do Anki
+                </button>
+              </div>
             </div>
           ) : filtered.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
@@ -486,6 +513,15 @@ export function Flashcards({
             </button>
           </div>
         </form>
+      )}
+
+      {ankiOpen && (
+        <AnkiImportDialog
+          cards={cards}
+          subjects={subjects}
+          onApply={handleAnkiApply}
+          onClose={() => setAnkiOpen(false)}
+        />
       )}
     </div>
   );
