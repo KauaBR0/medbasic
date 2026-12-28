@@ -16,6 +16,20 @@ function isFiniteNumber(n: number): boolean {
   return Number.isFinite(n);
 }
 
+/**
+ * Parse decimal text from a form field (accepts comma or dot).
+ * Empty, incomplete ("1.") or negative inputs return NaN so calculators show
+ * "Verifique os valores informados" instead of silently treating missing data as 0.
+ */
+export function parseDecimal(raw: string): number {
+  const normalized = raw.trim().replace(',', '.');
+  if (!normalized || normalized === '.' || normalized === '-' || normalized.endsWith('.')) {
+    return Number.NaN;
+  }
+  const n = Number(normalized);
+  return Number.isFinite(n) && n >= 0 ? n : Number.NaN;
+}
+
 function isPositive(n: number): boolean {
   return Number.isFinite(n) && n > 0;
 }

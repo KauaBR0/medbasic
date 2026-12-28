@@ -488,6 +488,13 @@ function Workspace({
   };
 
   const clearExamples = () => {
+    if (
+      !confirm(
+        'Remover os dados de exemplo? Apenas os itens de exemplo serão excluídos; seus flashcards, notas, provas e sessões próprios serão mantidos.'
+      )
+    ) {
+      return;
+    }
     setFlashcards((current) => current.filter((item) => !EXAMPLE_IDS.flashcards.has(item.id)));
     setNotes((current) => current.filter((item) => !EXAMPLE_IDS.notes.has(item.id)));
     setExams((current) => current.filter((item) => !EXAMPLE_IDS.exams.has(item.id)));

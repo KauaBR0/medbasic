@@ -36,7 +36,7 @@ export interface Flashcard {
   difficulty: number; // 1..10
   reps: number;
   lapses: number;
-  dueDate: string; // ISO date YYYY-MM-DD or timestamp
+  dueDate: string; // ISO date YYYY-MM-DD
   lastReviewed?: string;
 }
 

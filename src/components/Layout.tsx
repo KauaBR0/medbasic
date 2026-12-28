@@ -181,14 +181,21 @@ export function Layout({
   };
 
   const handleExport = () => {
-    const data = exportAllData(userId ?? undefined);
-    const blob = new Blob([data], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `medbasic-hub-backup-${formatLocalISO(new Date())}.json`;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setBackupError(null);
+    try {
+      const data = exportAllData(userId ?? undefined);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `medbasic-hub-backup-${formatLocalISO(new Date())}.json`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setBackupError(
+        'Não foi possível gerar o backup. Verifique se o navegador permite acessar o armazenamento local.'
+      );
+    }
   };
 
   const handleImport = () => {
@@ -204,22 +211,44 @@ export function Layout({
         setBackupError('Não foi possível ler o arquivo de backup.');
       };
       reader.onload = async () => {
+        const backupErrorHint = `Backup inválido: envie um JSON do MedBasic Hub contendo apenas chaves conhecidas (${IMPORTABLE_KEYS.join(', ')}) com os tipos esperados.`;
         if (typeof reader.result !== 'string') {
-          setBackupError(
-            `Backup inválido: envie um JSON do MedBasic Hub contendo apenas chaves conhecidas (${IMPORTABLE_KEYS.join(', ')}) com os tipos esperados.`
-          );
+          setBackupError(backupErrorHint);
+          return;
+        }
+        let imported: Record<string, unknown>;
+        try {
+          const parsed: unknown = JSON.parse(reader.result);
+          if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+            setBackupError(backupErrorHint);
+            return;
+          }
+          imported = parsed as Record<string, unknown>;
+        } catch {
+          setBackupError('Backup inválido: o arquivo não contém um JSON válido.');
           return;
         }
         const currentBackup = exportAllData(userId ?? undefined);
         if (!importAllData(reader.result, userId ?? undefined)) {
+          // importAllData returns false both for invalid content and for storage write
+          // failures (quota/blocked storage); probe storage to report the right cause.
+          let storageWritable = true;
+          try {
+            const probeKey = '__medbasic_storage_probe__';
+            localStorage.setItem(probeKey, '1');
+            localStorage.removeItem(probeKey);
+          } catch {
+            storageWritable = false;
+          }
           setBackupError(
-            `Backup inválido: envie um JSON do MedBasic Hub contendo apenas chaves conhecidas (${IMPORTABLE_KEYS.join(', ')}) com os tipos esperados.`
+            storageWritable
+              ? backupErrorHint
+              : 'Não foi possível gravar o backup no navegador (armazenamento cheio ou bloqueado). Nenhum dado foi alterado.'
           );
           return;
         }
         if (userId) {
           try {
-            const imported = JSON.parse(reader.result) as Record<string, unknown>;
             await syncUserBackup(userId, imported);
           } catch (error) {
             const restored = importAllData(currentBackup, userId);

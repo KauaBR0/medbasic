@@ -1,6 +1,6 @@
 # MedBasic Hub
 
-Hub de estudos para o **ciclo básico de medicina (BR)**. Reúne revisão espaçada, questões comentadas, anatomia 3D didática, radioanatomia, fórmulas, simulação PK/PD, notas Cornell, planner, casos clínicos e um slot reservado para futura integração de IA. Sem configuração de backend, continua funcionando localmente; com Supabase configurado, oferece conta e sincronização privada.
+Hub de estudos para o **ciclo básico de medicina (BR)**. Reúne revisão espaçada, questões comentadas, anatomia 3D didática, radioanatomia, fórmulas, simulação PK/PD, notas Cornell com pastas e transcrição local, planner com Pomodoro, agenda acadêmica, casos clínicos e um slot reservado para futura integração de IA. Funciona **local-first** (tudo salvo neste navegador, com custo zero); com Supabase configurado, oferece conta e sincronização privada entre dispositivos. O primeiro uso abre **100% limpo** — sem flashcards, notas ou provas de exemplo — e você pode gerenciar suas próprias disciplinas.
 
 > **Uso educacional.** Não substitui orientação profissional nem deve ser usado para diagnóstico ou conduta clínica. Imagens e fórmulas são didáticas; revise sempre fontes e diretrizes oficiais.
 
@@ -18,21 +18,25 @@ npm run dev       # servidor de desenvolvimento (http://localhost:5173/)
 npm run build     # checagem TypeScript + build de produção (base /medbasic/)
 npm run preview   # prévia do build (http://localhost:4173/medbasic/)
 npm run lint      # oxlint
+npm test          # testes de mesclagem de dados entre aparelhos (node --test)
 ```
 
 ## Módulos
 
-1. **Visão Geral** — painel com cards pendentes, aproveitamento e próximas provas.
-2. **Flashcards (FSRS)** — revisão espaçada inspirada no FSRS4Anki, por disciplina.
-3. **Banco de Questões (QBank)** — modo Tutor, gabarito comentado, caderno de erros e formulário "Nova questão".
-4. **Notas Cornell** — Cues + anotações em Markdown + resumo, com modo active recall.
-5. **Planner & Pomodoro** — provas, tópicos por confiança e timer de foco etiquetado.
-6. **Anatomia 3D** — atlas corporal rotacionável com camadas por sistema, busca, fichas e quiz.
-7. **Radioanatomia** — RX/TC esquemáticos com quiz de estruturas.
-8. **Calculadoras** — IMC, superfície corporal, Cockcroft-Gault, osmolaridade, ânion gap, cálcio corrigido e PAM.
-9. **Simulador PK/PD** — curva concentração plasmática × tempo (Cmax, Ctrough pré-dose, steady state, Ke).
-10. **Casos Clínicos** — raciocínio fisiopatológico em etapas com pistas e feedback.
-11. **Estudo com IA (Em breve)** — slot reservado para futura integração; o contrato tipado está em `src/lib/ai.ts` (`AiDraft`, `AiGenerateRequest`, `AiGenerateResult`, `StudyAiProvider`, `NOT_CONFIGURED`). Nenhuma chamada de LLM, geração local ou chave de API está ativa.
+1. **Visão Geral** — painel com cards pendentes, aproveitamento, progresso por disciplina, próximas provas, onboarding e opção de carregar/remover dados de exemplo.
+2. **Flashcards (FSRS)** — revisão espaçada inspirada no FSRS4Anki, por disciplina; "Errei" recoloca o card no fim da fila e é possível reagendar o filtro ativo para praticar livremente.
+3. **Banco de Questões (QBank)** — modo Tutor com trava contra duplo clique, gabarito comentado, caderno de erros, filtros por origem/disciplina e formulário "Nova questão".
+4. **Notas Cornell** — Cues + anotações em Markdown + resumo, modo active recall, pastas por disciplina e transcrição local de voz (processada no dispositivo, anexada à nota só após confirmação).
+5. **Planner & Pomodoro** — provas e tópicos por confiança (com contagem regressiva validada) e timer de foco por disciplina baseado em horário-alvo (não perde precisão com a aba em segundo plano), com aviso/notificação ao concluir.
+6. **Agenda Acadêmica** — compromissos com data/hora, categoria, detalhes e lembretes locais.
+7. **Anatomia 3D** — atlas corporal rotacionável com camadas por sistema, busca, fichas e quiz.
+8. **Radioanatomia** — RX/TC esquemáticos com quiz de estruturas.
+9. **Calculadoras** — IMC, superfície corporal, Cockcroft-Gault, osmolaridade, ânion gap, cálcio corrigido e PAM, com validação de campos vazios/inválidos.
+10. **Simulador PK/PD** — curva concentração plasmática × tempo (Cmax, Ctrough pré-dose, steady state, Ke).
+11. **Casos Clínicos** — raciocínio fisiopatológico em etapas com pistas e feedback.
+12. **Estudo com IA (Em breve)** — slot reservado para futura integração; o contrato tipado está em `src/lib/ai.ts` (`AiDraft`, `AiGenerateRequest`, `AiGenerateResult`, `StudyAiProvider`, `NOT_CONFIGURED`). Nenhuma chamada de LLM, geração local ou chave de API está ativa.
+
+Em Flashcards, QBank, Notas e Planner, o botão de disciplinas permite **criar, renomear e excluir matérias** (as embutidas podem ser renomeadas; ao excluir, você escolhe manter os conteúdos, movê-los para outra matéria ou removê-los junto).
 
 ### Modelo anatômico e atribuições
 
@@ -53,7 +57,7 @@ As questões de **Minhas aulas** foram montadas a partir dos seus próprios arqu
 - **Farmacologia — Biointeração I (UFRB):** 30 questões de Farmacocinética, Farmacodinâmica e Introdução à Farmacologia.
 - **Embriologia — Morfofuncionais II (UFRB):** 70 questões das semanas 1–9, placenta/membranas, anomalias congênitas, sistema reprodutor e 20 convertidas do *Estudo Dirigido UFRB* (gabarito conferido a partir dos slides e da literatura).
 - **1º semestre — Biociências, Genética/Bioquímica e Propedêutica:** 35 questões (inclui as 10 do resumo de mitose/meiose/apoptose com gabarito convertidas; termodinâmica, MASLD, adiponectina e anamnese).
-- **Bioquímica — Carboidratos:** 35 questões (21 originais dos Super Materiais de Carboidratos + 14 convertidas de provas antigas UFRB: 8 da 2ª Avaliação de Bioquímica Básica 2026.1 e 6 da 2ª Prova de Ciências Morfofuncionais I 2024.1; questões com figura foram puladas).
+- **Bioquímica — Carboidratos:** 35 questões (21 originais dos Super Materiais de Carboidratos + 14 convertidas de provas antigas UFRB: 8 da 2ª Avaliação de Bioquímica Básica 2026.1 e 6 da 2ª Prova de Ciências Morfofuncionais I 2024.1; questões com figura foram puladas). As fontes citam apenas a prova/disciplina/edição, **sem nomes próprios de professores**; as questões continuam públicas no app.
 - **Bioquímica — Lipídios e Proteínas:** 35 questões originais dos Super Materiais de Lipídios/Proteínas (Introdução e Metabolismo/Catabolismo) e de `Lipídios.pdf` (classificação, ácidos graxos, lipoproteínas, beta-oxidação, aminoácidos, estrutura de proteínas, hemoglobina, colágeno).
 - **Sistema Tampão e Transporte pela Membrana:** 20 questões originais (12 de Sistema Tampão + 8 de Transporte através da membrana celular).
 
@@ -69,11 +73,20 @@ Distribuição atual por disciplina: Bioquímica 120 · Embriologia 93 · Farmac
 - Este projeto **não distribui nem incentiva copiar bancos comerciais protegidos** (UWorld/AMBOSS/etc.). Use fontes que você tem direito de estudar e sempre confira o gabarito com o material oficial.
 - Questões montadas a partir de material de aula são **didáticas e devem ser conferidas** com os slides/livros oficiais antes de usar como gabarito de prova.
 
+## Primeiro uso e dados de exemplo
+
+- O app abre **limpo**: `flashcards`, `notes`, `exams`, `pomodoro_logs`, `attempts`, `note_folders` e `agenda_items` começam vazios. O QBank já vem com as 445 questões embutidas.
+- Na Visão Geral, o botão **Carregar dados de exemplo** adiciona um conjunto pequeno de flashcards, notas, provas e sessões de exemplo (sem sobrescrever itens seus). Enquanto houver exemplos, aparece um banner com **Remover dados de exemplo**, que pede confirmação e exclui somente os itens de exemplo.
+- Os dados ficam no `localStorage` com o prefixo `medbasic_hub_v1_` (separados por usuário quando há conta). O tema claro/escuro é persistido e aplicado antes da primeira pintura, sem "flash" de tema.
+- A IA continua apenas como placeholder "Em breve" em `src/lib/ai.ts`, sem chamadas externas nem chaves.
+
 ## Conta, dados e backup
 
 O app pode funcionar sem conta, guardando dados neste navegador. Para ativar cadastro, login e sincronização entre dispositivos, configure o Supabase seguindo o procedimento abaixo. Os dados pessoais de cada conta ficam na tabela `public.user_data`, com políticas de Row Level Security (RLS) que permitem acesso somente ao usuário autenticado correspondente. O banco nunca recebe as questões embutidas no site; somente questões criadas pelo aluno são sincronizadas.
 
-Ao entrar pela primeira vez, os dados anônimos existentes neste navegador são migrados para a conta e removidos do espaço local não associado. Depois disso, o cache local é separado por ID de usuário. O **Backup** exporta os dados da conta atual e **Restaurar** valida o JSON e atualiza o backend de forma transacional.
+Ao entrar pela primeira vez, os dados anônimos existentes neste navegador são migrados para a conta e removidos do espaço local não associado. Depois disso, o cache local é separado por ID de usuário. A sincronização mescla as listas item a item entre aparelhos (criações, edições e exclusões não ressuscitam itens; edições concorrentes da mesma nota preservam as duas versões), com testes em `tests/syncMerge.test.ts` (`npm test`).
+
+O **Backup** exporta os dados da conta atual (ou locais) em JSON. **Restaurar** valida o arquivo inteiro antes de tocar no armazenamento, faz um snapshot das chaves atuais, grava as novas, remove chaves obsoletas e desfaz tudo em caso de falha (transacional); um backup sem `theme` mantém o tema atual. Com conta, a restauração também atualiza o backend de forma transacional, com rollback local se a sincronização falhar. A interface distingue JSON inválido, backup fora do formato esperado, erro de leitura e falha de gravação no navegador (armazenamento cheio/bloqueado) sem apagar seus dados.
 
 ### Configurar o Supabase
 
@@ -97,7 +110,7 @@ As definições ficam versionadas em `.opencode/agents/` (e disponíveis em esco
 | `tech-lead` | Tech lead de produto e engenharia: diagnostica o produto, propõe melhorias priorizadas por impacto × esforço, roadmap e o que **não** fazer agora. | Somente leitura; nega edição/subagentes; shell restrito a `git status/log` e `npm.cmd run lint/build`. |
 | `tech-lead-frontend` | Tech lead de frontend e design: audita UI/UX, design system, acessibilidade, responsividade e performance; pode implementar melhorias visuais coesas quando solicitado. | Pode ler, editar e rodar shell; não faz commit nem push. |
 
-Fluxo sugerido: rodar `revisor-codigo`, `tech-lead` e `tech-lead-frontend` (auditoria) → priorizar → `corretor` aplica correções de lógica/segurança/dados e `tech-lead-frontend` aplica o polimento visual → validar `npm.cmd run lint` + `npm.cmd run build` + preview → o agente principal revisa o diff, commita e faz push (o que dispara o deploy no GitHub Pages).
+Fluxo sugerido: rodar `revisor-codigo`, `tech-lead` e `tech-lead-frontend` (auditoria) → priorizar → `corretor` aplica correções de lógica/segurança/dados e `tech-lead-frontend` aplica o polimento visual → validar `npm.cmd run lint` + `npm.cmd run build` + `npm.cmd test` + preview → o agente principal revisa o diff, commita e faz push (o que dispara o deploy no GitHub Pages).
 
 ## Aviso
 
