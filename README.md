@@ -1,6 +1,6 @@
 # MedBasic Hub
 
-Hub de estudos para o **ciclo básico de medicina (BR)**. Reúne revisão espaçada, questões comentadas, anatomia 3D didática, radioanatomia, fórmulas, simulação PK/PD, notas Cornell com pastas e transcrição local, planner com Pomodoro, agenda acadêmica, casos clínicos e um slot reservado para futura integração de IA. Funciona **local-first** (tudo salvo neste navegador, com custo zero); com Supabase configurado, oferece conta e sincronização privada entre dispositivos. O primeiro uso abre **100% limpo** — sem flashcards, notas ou provas de exemplo — e você pode gerenciar suas próprias disciplinas.
+Hub de estudos para o **ciclo básico de medicina (BR)**. Reúne revisão espaçada com importação de flashcards do Anki, questões comentadas com métricas de desempenho, anatomia 3D didática, radioanatomia, fórmulas, simulação PK/PD, notas Cornell com pastas e transcrição local, planner com Pomodoro, agenda acadêmica, casos clínicos e um slot reservado para futura integração de IA. Funciona **local-first** (tudo salvo neste navegador, com custo zero); com Supabase configurado, oferece conta e sincronização privada entre dispositivos. O primeiro uso abre **100% limpo** — sem flashcards, notas ou provas de exemplo — e você pode gerenciar suas próprias disciplinas.
 
 > **Uso educacional.** Não substitui orientação profissional nem deve ser usado para diagnóstico ou conduta clínica. Imagens e fórmulas são didáticas; revise sempre fontes e diretrizes oficiais.
 
@@ -18,14 +18,14 @@ npm run dev       # servidor de desenvolvimento (http://localhost:5173/)
 npm run build     # checagem TypeScript + build de produção (base /medbasic/)
 npm run preview   # prévia do build (http://localhost:4173/medbasic/)
 npm run lint      # oxlint
-npm test          # testes de mesclagem de dados entre aparelhos (node --test)
+npm test          # testes de mesclagem entre aparelhos, métricas do QBank e importação do Anki (node --test)
 ```
 
 ## Módulos
 
 1. **Visão Geral** — painel com cards pendentes, aproveitamento, progresso por disciplina, próximas provas, onboarding e opção de carregar/remover dados de exemplo.
-2. **Flashcards (FSRS)** — revisão espaçada inspirada no FSRS4Anki, por disciplina; "Errei" recoloca o card no fim da fila e é possível reagendar o filtro ativo para praticar livremente.
-3. **Banco de Questões (QBank)** — modo Tutor com trava contra duplo clique, gabarito comentado, caderno de erros, filtros por origem/disciplina e formulário "Nova questão".
+2. **Flashcards (FSRS)** — revisão espaçada inspirada no FSRS4Anki, por disciplina; "Errei" recoloca o card no fim da fila, é possível reagendar o filtro ativo para praticar livremente e importar baralhos do Anki (`.apkg` ou `.txt`, processados no navegador).
+3. **Banco de Questões (QBank)** — modo Tutor com trava contra duplo clique, gabarito comentado, caderno de erros, filtros por origem/disciplina, formulário "Nova questão" e aba **Métricas** (taxa de acerto, desempenho por disciplina e revisão das questões erradas).
 4. **Notas Cornell** — Cues + anotações em Markdown + resumo, modo active recall, pastas por disciplina e transcrição local de voz (processada no dispositivo, anexada à nota só após confirmação).
 5. **Planner & Pomodoro** — provas e tópicos por confiança (com contagem regressiva validada) e timer de foco por disciplina baseado em horário-alvo (não perde precisão com a aba em segundo plano), com aviso/notificação ao concluir.
 6. **Agenda Acadêmica** — compromissos com data/hora, categoria, detalhes e lembretes locais.
@@ -37,6 +37,19 @@ npm test          # testes de mesclagem de dados entre aparelhos (node --test)
 12. **Estudo com IA (Em breve)** — slot reservado para futura integração; o contrato tipado está em `src/lib/ai.ts` (`AiDraft`, `AiGenerateRequest`, `AiGenerateResult`, `StudyAiProvider`, `NOT_CONFIGURED`). Nenhuma chamada de LLM, geração local ou chave de API está ativa.
 
 Em Flashcards, QBank, Notas e Planner, o botão de disciplinas permite **criar, renomear e excluir matérias** (as embutidas podem ser renomeadas; ao excluir, você escolhe manter os conteúdos, movê-los para outra matéria ou removê-los junto).
+
+### Importação de flashcards do Anki
+
+Em **Flashcards → Importar do Anki**, você importa baralhos exportados do Anki sem instalar nada e sem enviar o arquivo para servidores — todo o processamento acontece no seu navegador.
+
+- **Formatos aceitos:** `.apkg` (pacotes legados com `collection.anki2`/`collection.anki21` e modernos com `meta` v3, `collection.anki21b` comprimido em zstd e schema 18) e `.txt`/`.tsv` (Notas em texto simples, com suporte a `#separator`, `#notetype`, `#deck`, `#tags`, `tags:` na primeira linha e colunas de notetype/baralho/tags/GUID). Arquivos `.colpkg` (coleção completa) não são aceitos: no Anki, exporte o baralho como `.apkg` ou `.txt`.
+- **Prévia antes de importar:** mostra cards encontrados, baralhos, itens ignorados e avisos; você escolhe quais baralhos importar e a disciplina de destino de cada um. O app sugere a disciplina pelo nome do baralho (português/inglês, inclusive disciplinas personalizadas) e usa uma disciplina padrão editável para baralhos sem correspondência.
+- **Conversão:** o HTML do Anki vira texto limpo; templates de cartão são resolvidos para frente/verso; cards *cloze* viram um card de frente/verso por lacuna (a dica fica entre colchetes e as demais lacunas são reveladas). Cards novos entram com FSRS zerado e revisão para hoje, com `source` “Anki · nome do baralho” e tags preservadas.
+- **O que não é importado:** imagens e áudios (o texto mantém os marcadores `[imagem]`/`[som]` e a prévia avisa), cards **Image Occlusion** (ignorados e contabilizados no relatório) e notas sem cards no Anki.
+- **Reimportação sem duplicar:** cada card do Anki recebe um ID determinístico. Reimportar o mesmo arquivo ignora os cards iguais; a opção **Atualizar cards já existentes (mesmo ID)** (ligada por padrão) atualiza frente, verso, fonte, tags e disciplina mantendo o progresso de revisão (FSRS). Desligada, os cards existentes ficam como estão.
+- **Limites e segurança:** `.apkg` até 100 MB, `.txt`/`.tsv` até 25 MB, até 20.000 cards e 50.000 notas/registros por importação, coleção descompactada limitada a 256 MB. O `sql.js` (SQLite em WebAssembly) só é carregado ao importar um `.apkg`. Antes de aplicar, o app testa o espaço disponível no `localStorage` (normalmente cerca de 5 MB); se não couber, nada é alterado.
+
+Implementação em `src/lib/ankiCore.ts` (helpers puros), `src/lib/ankiApkg.ts` (leitura do pacote), `src/lib/ankiRuntime.ts` (carregamento sob demanda) e `src/components/AnkiImportDialog.tsx`; testes com arquivos sintéticos legados, modernos e de texto em `tests/anki.test.ts`. A importação usa `fflate` (ZIP), `fzstd` (zstd) e `sql.js` (SQLite em WebAssembly), todos sob licença MIT, com avisos em [`public/licenses/THIRD-PARTY-NOTICES.txt`](./public/licenses/THIRD-PARTY-NOTICES.txt).
 
 ### Modelo anatômico e atribuições
 
@@ -67,6 +80,12 @@ As questões de **Minhas aulas** foram montadas a partir dos seus próprios arqu
 Distribuição atual por disciplina: Bioquímica 125 · Embriologia 98 · Farmacologia 62 · Fisiologia 48 · Histologia 42 · Anatomia 33 · Patologia 30 · Microbiologia 29 · Imunologia 29.
 
 **Para ampliar no futuro:** cada questão é um objeto `Question` (`id`, `subject`, `difficulty`, `stem`, `options[5]`, `correctIndex`, `explanation`, `source`). Basta adicionar um arquivo em `src/data/questions/` e importá-lo em `src/data/questions/index.ts` — o app mescla automaticamente apenas os IDs novos no `localStorage` de quem já usa, sem sobrescrever questões próprias. Para o filtro “Minhas aulas”, use IDs com prefixo `q-aufrb-`; para “Estilo Enamed”, `q-enamed-`.
+
+### Métricas e revisão de erros
+
+- A aba **Métricas** resume todas as tentativas válidas do banco: taxa de acerto (com contagem de acertos e erros), total de respostas, questões respondidas, erros pendentes, barra acertos × erros e desempenho por disciplina (somente disciplinas com tentativas). Sem tentativas, a taxa aparece como “—”.
+- **Erros pendentes** são as questões cuja última tentativa válida foi incorreta. A lista do painel mostra a data da última tentativa, e o botão **Ver e refazer questões erradas (N)** limpa os filtros e abre o modo **Erros** para refazer só essas questões; ao acertar, a questão sai da lista de erros pendentes. O modo Erros também mantém os filtros de origem/disciplina disponíveis e tem um atalho **Ver métricas**.
+- Tentativas de questões que não existem mais no banco são ignoradas nos cálculos. A lógica fica em `src/lib/qbankStats.ts`, com testes em `tests/qbankStats.test.ts`.
 
 ## Como conseguir / adicionar questões
 
