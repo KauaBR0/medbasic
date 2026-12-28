@@ -1,6 +1,8 @@
 import { useState, useMemo, type KeyboardEvent } from 'react';
-import { Search, RotateCw, Eye, EyeOff, BookOpen } from 'lucide-react';
+import { Activity, BookOpen, Eye, EyeOff, Layers3, RotateCw, Search, Sparkles } from 'lucide-react';
+import { ANATOMY_MODEL_GROUP_BY_KEY } from '../data/anatomyModelGroups';
 import { ANATOMY_STRUCTURES } from '../data/anatomyStructures';
+import { AnatomyGLBViewer } from '../components/AnatomyGLBViewer';
 import { ModuleHeader } from '../components/ModuleHeader';
 
 interface ModelProps {
@@ -14,9 +16,9 @@ function SimplifiedBodyModel({ visibleParts, activeId, onSelect }: ModelProps) {
   const isActive = (k: string) => activeId === k;
 
   const partClass = (key: string, base: string) =>
-    `${base} cursor-pointer transition-all duration-200 ${
+    `${base} cursor-pointer transition-all duration-200 drop-shadow-sm ${
       isVis(key) ? 'opacity-90 hover:opacity-100' : 'opacity-10 hover:opacity-30'
-    } ${isActive(key) ? 'stroke-teal-400 stroke-[2.5]' : 'stroke-slate-900/20 dark:stroke-white/20 stroke-[0.5]'}`;
+    } ${isActive(key) ? 'stroke-teal-300 stroke-[2.5]' : 'stroke-slate-900/20 dark:stroke-white/20 stroke-[0.5]'}`;
 
   const interactive = (key: string, label: string) => ({
     role: 'button' as const,
@@ -33,22 +35,75 @@ function SimplifiedBodyModel({ visibleParts, activeId, onSelect }: ModelProps) {
   });
 
   return (
-    <svg viewBox="0 0 300 500" className="w-full h-full max-h-[520px] drop-shadow-xl select-none">
-      {/* Silhouette */}
-      <g fill="#cbd5e1" className="dark:fill-slate-800" stroke="#94a3b8" strokeWidth="1">
-        <circle cx="150" cy="52" r="34" />
-        <path d="M 132 82 L 168 82 L 172 105 L 128 105 Z" />
-        <path d="M 108 105 L 192 105 L 202 150 L 206 240 L 195 340 L 185 390 L 160 390 L 150 280 L 140 390 L 115 390 L 105 340 L 94 240 L 98 150 Z" />
-        <path d="M 108 105 L 94 150 L 82 230 L 78 290 L 96 290 L 106 220 L 110 160 Z" />
-        <path d="M 192 105 L 206 150 L 218 230 L 222 290 L 204 290 L 194 220 L 190 160 Z" />
-        <path d="M 115 390 L 140 390 L 138 455 L 142 495 L 114 495 L 112 450 Z" />
-        <path d="M 160 390 L 185 390 L 188 450 L 186 495 L 158 495 L 162 455 Z" />
-      </g>
+    <svg viewBox="0 0 300 500" role="group" aria-label="Modelo anatômico esquemático em vista anterior" className="w-full h-full max-h-[620px] select-none">
+      <defs>
+        <radialGradient id="anatomy-halo">
+          <stop offset="0%" stopColor="#0f766e" stopOpacity=".28" />
+          <stop offset="100%" stopColor="#0f172a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="anatomy-shell" x1="0" x2="1">
+          <stop offset="0%" stopColor="#475569" stopOpacity=".58" />
+          <stop offset="48%" stopColor="#cbd5e1" stopOpacity=".3" />
+          <stop offset="100%" stopColor="#475569" stopOpacity=".58" />
+        </linearGradient>
+        <radialGradient id="organ-brain" cx="35%" cy="28%">
+          <stop offset="0%" stopColor="#fef3c7" />
+          <stop offset="100%" stopColor="#ca8a04" />
+        </radialGradient>
+        <linearGradient id="organ-airway" x1="0" x2="1">
+          <stop offset="0%" stopColor="#67e8f9" />
+          <stop offset="55%" stopColor="#0891b2" />
+          <stop offset="100%" stopColor="#164e63" />
+        </linearGradient>
+        <linearGradient id="organ-lung" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fda4af" />
+          <stop offset="58%" stopColor="#e11d48" />
+          <stop offset="100%" stopColor="#881337" />
+        </linearGradient>
+        <linearGradient id="organ-vessel" x1="0" x2="1">
+          <stop offset="0%" stopColor="#f87171" />
+          <stop offset="100%" stopColor="#991b1b" />
+        </linearGradient>
+        <radialGradient id="organ-heart" cx="35%" cy="25%">
+          <stop offset="0%" stopColor="#fda4af" />
+          <stop offset="56%" stopColor="#e11d48" />
+          <stop offset="100%" stopColor="#881337" />
+        </radialGradient>
+        <linearGradient id="organ-liver" x1="0" x2="1">
+          <stop offset="0%" stopColor="#c2410c" />
+          <stop offset="100%" stopColor="#7c2d12" />
+        </linearGradient>
+        <radialGradient id="organ-stomach" cx="35%" cy="25%">
+          <stop offset="0%" stopColor="#fde68a" />
+          <stop offset="100%" stopColor="#d97706" />
+        </radialGradient>
+        <linearGradient id="organ-kidney" x1="0" x2="1">
+          <stop offset="0%" stopColor="#c4b5fd" />
+          <stop offset="100%" stopColor="#6d28d9" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="150" cy="255" rx="142" ry="235" fill="url(#anatomy-halo)" />
+      <path
+        d="M132 83 126 91Q103 94 91 108L77 150 68 215 78 275 93 271 100 219 111 173 111 298 104 353 111 390 136 390 147 307 153 307 164 390 189 390 196 353 189 298 189 173 200 219 207 271 222 275 232 215 223 150 209 108Q197 94 174 91L168 83Z"
+        fill="url(#anatomy-shell)"
+        stroke="#94a3b8"
+        strokeOpacity=".55"
+        strokeWidth="1.5"
+      />
+      <circle cx="150" cy="51" r="32" fill="url(#anatomy-shell)" stroke="#94a3b8" strokeOpacity=".55" />
+      <path d="M132 79 130 103M168 79 170 103" stroke="#94a3b8" strokeOpacity=".35" strokeWidth="2" />
+      <path d="M111 127Q150 110 189 127M107 144Q150 127 193 144M104 162Q150 144 196 162M103 181Q150 164 197 181M102 201Q150 184 198 201M103 221Q150 204 197 221" fill="none" stroke="#cbd5e1" strokeOpacity=".12" strokeWidth="2" />
+      <path d="M150 112V281M150 300V377" stroke="#e2e8f0" strokeOpacity=".18" strokeWidth="3" strokeDasharray="3 5" />
+      <path d="M115 392 140 392 138 451 142 487 113 487 111 450ZM160 392 185 392 189 450 187 487 158 487 162 451Z" fill="url(#anatomy-shell)" stroke="#94a3b8" strokeOpacity=".45" />
+      <text x="18" y="36" fill="#94a3b8" fontSize="8" letterSpacing="1.5">VISTA ANTERIOR</text>
+      <text x="19" y="53" fill="#64748b" fontSize="8">D</text>
+      <text x="273" y="53" fill="#64748b" fontSize="8">E</text>
 
       {/* Brain */}
       <g
         {...interactive('brain', 'Selecionar encéfalo')}
         className={partClass('brain', 'fill-yellow-400')}
+        style={{ fill: 'url(#organ-brain)' }}
       >
         <path d="M 124 40 C 124 24 136 18 150 18 C 164 18 176 24 176 40 C 178 56 170 68 160 72 L 140 72 C 130 68 122 56 124 40 Z" />
         <path d="M 150 20 L 150 70" fill="none" />
@@ -56,7 +111,7 @@ function SimplifiedBodyModel({ visibleParts, activeId, onSelect }: ModelProps) {
       </g>
 
       {/* Trachea */}
-      <g {...interactive('trachea', 'Selecionar traqueia')} className={partClass('trachea', 'fill-cyan-300')}>
+      <g {...interactive('trachea', 'Selecionar traqueia')} className={partClass('trachea', 'fill-cyan-300')} style={{ fill: 'url(#organ-airway)' }}>
         <rect x="144" y="80" width="12" height="52" rx="3" />
         <line x1="144" y1="86" x2="156" y2="86" />
         <line x1="144" y1="92" x2="156" y2="92" />
@@ -67,50 +122,56 @@ function SimplifiedBodyModel({ visibleParts, activeId, onSelect }: ModelProps) {
       </g>
 
       {/* Lungs */}
-      <g {...interactive('lung_r', 'Selecionar pulmão direito')} className={partClass('lung_r', 'fill-pink-300')}>
+      <g {...interactive('lung_r', 'Selecionar pulmão direito')} className={partClass('lung_r', 'fill-pink-300')} style={{ fill: 'url(#organ-lung)' }}>
         <path d="M 145 130 C 128 130 114 140 110 165 C 106 190 108 220 118 235 C 130 240 142 230 146 210 Z" />
-        <path d="M 112 170 L 142 175 M 114 200 L 140 200" fill="none" />
+        <path d="M 112 170 L 142 175 M 114 200 L 140 200 M 111 184Q126 178 145 183M115 215Q129 207 143 208" fill="none" stroke="#be185d" strokeOpacity=".55" strokeWidth="1.2" />
+        <path d="M143 145 130 164M143 145 126 189M143 145 132 216" fill="none" stroke="#fff" strokeOpacity=".32" strokeWidth="1.1" />
       </g>
-      <g {...interactive('lung_l', 'Selecionar pulmão esquerdo')} className={partClass('lung_l', 'fill-pink-400')}>
+      <g {...interactive('lung_l', 'Selecionar pulmão esquerdo')} className={partClass('lung_l', 'fill-pink-400')} style={{ fill: 'url(#organ-lung)' }}>
         <path d="M 155 130 C 172 130 186 140 190 165 C 194 190 192 220 182 235 C 170 240 158 230 154 210 Z" />
-        <path d="M 158 175 L 188 170 M 160 200 L 186 200" fill="none" />
+        <path d="M 158 175 L 188 170 M 160 200 L 186 200 M157 184Q173 179 189 183M157 215Q171 207 185 208" fill="none" stroke="#be185d" strokeOpacity=".55" strokeWidth="1.2" />
+        <path d="M157 145 170 164M157 145 174 189M157 145 168 216" fill="none" stroke="#fff" strokeOpacity=".32" strokeWidth="1.1" />
         <path d="M 154 210 Q 160 225 168 235" fill="none" />
       </g>
 
       {/* Aorta */}
-      <g {...interactive('aorta', 'Selecionar aorta')} className={partClass('aorta', 'fill-red-500')}>
+      <g {...interactive('aorta', 'Selecionar aorta')} className={partClass('aorta', 'fill-red-500')} style={{ fill: 'url(#organ-vessel)' }}>
         <path d="M 158 145 C 176 140 182 125 176 112 C 170 102 156 100 150 106 L 154 114 C 160 110 166 114 168 122 C 170 132 164 140 154 145 Z" />
+        <path d="M172 111 184 105M174 116 190 114M172 121 186 125" fill="none" stroke="#fecaca" strokeWidth="2" strokeLinecap="round" />
       </g>
 
       {/* Heart */}
-      <g {...interactive('heart', 'Selecionar coração')} className={partClass('heart', 'fill-rose-500')}>
+      <g {...interactive('heart', 'Selecionar coração')} className={partClass('heart', 'fill-rose-500')} style={{ fill: 'url(#organ-heart)' }}>
         <path d="M 150 162 C 140 150 126 154 124 168 C 122 186 138 206 150 218 C 162 206 178 186 176 168 C 174 154 160 150 150 162 Z" />
         <path d="M 150 162 L 150 218" fill="none" />
         <path d="M 136 170 Q 150 178 164 170" fill="none" />
+        <path d="M148 163C144 151 147 142 153 136M154 165C160 153 169 149 175 151" fill="none" stroke="#fecdd3" strokeWidth="3" strokeLinecap="round" />
       </g>
 
       {/* Liver */}
-      <g {...interactive('liver', 'Selecionar fígado')} className={partClass('liver', 'fill-orange-800')}>
+      <g {...interactive('liver', 'Selecionar fígado')} className={partClass('liver', 'fill-orange-800')} style={{ fill: 'url(#organ-liver)' }}>
         <path d="M 112 238 C 112 224 130 218 152 222 C 172 226 184 240 180 258 C 176 272 158 278 138 274 C 120 270 112 256 112 238 Z" />
         <path d="M 150 224 L 146 272" fill="none" />
+        <path d="M124 235Q140 231 151 238M146 245 165 237M146 250 166 257" fill="none" stroke="#fed7aa" strokeOpacity=".5" strokeWidth="1.2" />
       </g>
 
       {/* Stomach */}
-      <g {...interactive('stomach', 'Selecionar estômago')} className={partClass('stomach', 'fill-amber-400')}>
+      <g {...interactive('stomach', 'Selecionar estômago')} className={partClass('stomach', 'fill-amber-400')} style={{ fill: 'url(#organ-stomach)' }}>
         <path d="M 152 246 C 166 242 184 246 188 264 C 192 284 180 298 162 296 C 148 294 144 278 146 262 Z" />
+        <path d="M160 257Q177 264 171 282M166 253Q183 262 178 277" fill="none" stroke="#fff7ed" strokeOpacity=".55" strokeWidth="1.2" />
       </g>
 
       {/* Kidneys */}
-      <g {...interactive('kidney_r', 'Selecionar rim direito')} className={partClass('kidney_r', 'fill-violet-500')}>
+      <g {...interactive('kidney_r', 'Selecionar rim direito')} className={partClass('kidney_r', 'fill-violet-500')} style={{ fill: 'url(#organ-kidney)' }}>
         <path d="M 122 282 C 112 282 106 294 108 310 C 110 326 122 332 132 328 C 140 324 142 308 138 294 C 136 286 130 282 122 282 Z M 134 300 L 146 295" />
       </g>
-      <g {...interactive('kidney_l', 'Selecionar rim esquerdo')} className={partClass('kidney_l', 'fill-violet-400')}>
+      <g {...interactive('kidney_l', 'Selecionar rim esquerdo')} className={partClass('kidney_l', 'fill-violet-400')} style={{ fill: 'url(#organ-kidney)' }}>
         <path d="M 178 282 C 188 282 194 294 192 310 C 190 326 178 332 168 328 C 160 324 158 308 162 294 C 164 286 170 282 178 282 Z M 166 300 L 154 295" />
+        <path d="M178 292Q168 303 178 319M122 292Q132 303 122 319" fill="none" stroke="#ede9fe" strokeOpacity=".65" strokeWidth="1.4" />
       </g>
 
-      {/* Labels hint */}
-      <text x="150" y="485" textAnchor="middle" fontSize="9" fill="#94a3b8">
-        Clique em uma estrutura para ver detalhes
+      <text x="150" y="474" textAnchor="middle" fontSize="8" letterSpacing="1" fill="#94a3b8">
+        SELECIONE UMA ESTRUTURA PARA EXPLORAR
       </text>
     </svg>
   );
@@ -118,6 +179,7 @@ function SimplifiedBodyModel({ visibleParts, activeId, onSelect }: ModelProps) {
 
 export function Anatomy3D() {
   const [query, setQuery] = useState('');
+  const [selectedSystem, setSelectedSystem] = useState('');
   const [activeId, setActiveId] = useState<string | null>(ANATOMY_STRUCTURES[0]?.meshKey ?? null);
   const [visibleSystems, setVisibleSystems] = useState<Set<string>>(
     new Set(ANATOMY_STRUCTURES.map((s) => s.meshKey))
@@ -128,32 +190,61 @@ export function Anatomy3D() {
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
-    if (!q) return ANATOMY_STRUCTURES;
-    return ANATOMY_STRUCTURES.filter(
-      (s) =>
+    return ANATOMY_STRUCTURES.filter((s) => {
+      const matchesQuery =
+        !q ||
         s.name.toLowerCase().includes(q) ||
         s.latinName.toLowerCase().includes(q) ||
         s.system.toLowerCase().includes(q) ||
-        s.region.toLowerCase().includes(q)
-    );
-  }, [query]);
+        s.region.toLowerCase().includes(q);
+      return (!selectedSystem || s.system === selectedSystem) && matchesQuery;
+    });
+  }, [query, selectedSystem]);
 
   const active = ANATOMY_STRUCTURES.find((s) => s.meshKey === activeId) ?? null;
+  const visibleModelParts = useMemo(() => {
+    if (!selectedSystem) return visibleSystems;
+    return new Set(
+      ANATOMY_STRUCTURES.filter((s) => s.system === selectedSystem && visibleSystems.has(s.meshKey)).map((s) => s.meshKey)
+    );
+  }, [selectedSystem, visibleSystems]);
+  const visibleModelGroups = useMemo(
+    () => new Set([...visibleModelParts].map((key) => ANATOMY_MODEL_GROUP_BY_KEY[key]).filter(Boolean)),
+    [visibleModelParts]
+  );
 
   const toggleVisibility = (meshKey: string) => {
+    const modelGroup = ANATOMY_MODEL_GROUP_BY_KEY[meshKey];
+    const linkedKeys = ANATOMY_STRUCTURES
+      .filter((structure) => ANATOMY_MODEL_GROUP_BY_KEY[structure.meshKey] === modelGroup)
+      .map((structure) => structure.meshKey);
     setVisibleSystems((prev) => {
       const next = new Set(prev);
-      if (next.has(meshKey)) next.delete(meshKey);
-      else next.add(meshKey);
+      const shouldHide = linkedKeys.every((key) => next.has(key));
+      for (const key of linkedKeys) {
+        if (shouldHide) next.delete(key);
+        else next.add(key);
+      }
       return next;
     });
   };
 
-  const showAll = () => setVisibleSystems(new Set(ANATOMY_STRUCTURES.map((s) => s.meshKey)));
+  const showAll = () => {
+    setVisibleSystems(new Set(ANATOMY_STRUCTURES.map((s) => s.meshKey)));
+    setSelectedSystem('');
+  };
 
   const handleSelect = (meshKey: string) => {
     setActiveId(meshKey);
     setQuizReveal(false);
+  };
+
+  const selectSystem = (system: string) => {
+    setSelectedSystem(system);
+    if (system && !ANATOMY_STRUCTURES.some((s) => s.system === system && s.meshKey === activeId)) {
+      const firstStructure = ANATOMY_STRUCTURES.find((s) => s.system === system);
+      if (firstStructure) handleSelect(firstStructure.meshKey);
+    }
   };
 
   /** Shuffle remaining structures into a deck so a quiz round never repeats until exhausted. */
@@ -167,7 +258,9 @@ export function Anatomy3D() {
   };
 
   const randomQuiz = () => {
-    const allKeys = ANATOMY_STRUCTURES.map((s) => s.meshKey);
+    const allKeys = ANATOMY_STRUCTURES
+      .filter((s) => !selectedSystem || s.system === selectedSystem)
+      .map((s) => s.meshKey);
     let deck = quizDeck.filter((k) => k !== activeId && allKeys.includes(k));
     if (deck.length === 0) {
       deck = shuffleKeys(allKeys.filter((k) => k !== activeId));
@@ -180,18 +273,19 @@ export function Anatomy3D() {
   };
 
   return (
-    <div>
+    <div className="space-y-5">
       <ModuleHeader
-        title="Anatomia 3D (Explorador Didático)"
-        description="Modelo 3D web simplificado e interativo para revisar estruturas do ciclo básico (inspirado em Open Anatomy 3D e Human Atlas)."
+        title="Atlas de Anatomia"
+        description="Gire e aproxime um modelo corporal 3D, explore camadas por sistema e revise descrições anatômicas sintetizadas. Uso didático; não substitui atlas ou avaliação profissional."
         actions={
           <div className="flex gap-2">
             <button
               type="button"
               onClick={randomQuiz}
-              className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 cursor-pointer"
             >
-              Quiz: Identificar
+              <Sparkles className="h-4 w-4" />
+              Identificar estrutura
             </button>
             <button
               type="button"
@@ -207,39 +301,56 @@ export function Anatomy3D() {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* 3D Viewer */}
-        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              Visualização esquemática interativa (clique para selecionar)
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+        <section className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 text-white shadow-xl xl:col-span-7">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-teal-400/10 text-teal-300">
+                <Layers3 className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">Modelo humano em 3D</div>
+                <div className="text-xs text-slate-400">Arraste para girar · roda ou pinça para aproximar</div>
+              </div>
             </div>
             <button
               type="button"
               onClick={showAll}
-              className="text-xs inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 cursor-pointer"
             >
               <RotateCw className="w-3.5 h-3.5" />
-              Mostrar tudo
+              Restaurar camadas
             </button>
           </div>
 
-          <div className="bg-slate-100 dark:bg-slate-950/70 rounded-xl border border-slate-200 dark:border-slate-800 p-4 min-h-[420px] flex items-center justify-center">
-            <SimplifiedBodyModel
-              visibleParts={visibleSystems}
+          <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_45%,rgba(20,184,166,0.12),transparent_58%),linear-gradient(145deg,#0b1721,#101a28_52%,#08111a)] px-3 py-5 sm:px-7">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(148,163,184,.45)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,.45)_1px,transparent_1px)] [background-size:34px_34px]" />
+            <AnatomyGLBViewer
               activeId={activeId}
+              visibleParts={visibleModelParts}
               onSelect={handleSelect}
+              fallback={
+                <SimplifiedBodyModel
+                  visibleParts={visibleModelParts}
+                  activeId={activeId}
+                  onSelect={handleSelect}
+                />
+              }
             />
+            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/70 px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur">
+              <Activity className="h-3.5 w-3.5 text-teal-300" />
+              {visibleModelGroups.size} estruturas internas visíveis
+            </div>
           </div>
 
           {quizMode && active && (
-            <div className="mt-4 p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900">
-              <div className="text-sm font-semibold text-indigo-900 dark:text-indigo-200">
+            <div className="border-t border-white/10 bg-indigo-950/40 p-4">
+              <div className="text-sm font-semibold text-indigo-100">
                 Qual é a estrutura destacada em cor/seleção?
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {quizReveal ? (
-                  <span className="text-sm text-indigo-800 dark:text-indigo-100">
+                  <span className="text-sm text-indigo-100">
                     <strong>Resposta:</strong> {active.name} ({active.latinName})
                   </span>
                 ) : (
@@ -261,10 +372,14 @@ export function Anatomy3D() {
               </div>
             </div>
           )}
-        </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-3 text-[11px] text-slate-400">
+            <span>Toque ou clique em uma estrutura para abrir sua ficha.</span>
+            <span className="font-medium uppercase tracking-[0.16em] text-slate-500">Modelo didático · sem valor diagnóstico</span>
+          </div>
+        </section>
 
         {/* Structure list + details */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="space-y-4 xl:col-span-5">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -276,12 +391,42 @@ export function Anatomy3D() {
             />
           </div>
 
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="max-h-[260px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por sistema">
+            {['Todos', ...Array.from(new Set(ANATOMY_STRUCTURES.map((s) => s.system)))].map((system) => (
+              <button
+                key={system}
+                type="button"
+                aria-pressed={selectedSystem === (system === 'Todos' ? '' : system)}
+                onClick={() => selectSystem(system === 'Todos' ? '' : system)}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  selectedSystem === (system === 'Todos' ? '' : system)
+                    ? 'border-teal-600 bg-teal-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                }`}
+              >
+                {system}
+              </button>
+            ))}
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+              <div>
+                <div className="text-sm font-semibold text-slate-900 dark:text-white">Estruturas</div>
+                <div className="text-xs text-slate-500">{filtered.length} resultado{filtered.length === 1 ? '' : 's'}</div>
+              </div>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                Anatomia
+              </span>
+            </div>
+            <div className="max-h-[300px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+              {filtered.length === 0 && (
+                <p className="px-4 py-8 text-center text-sm text-slate-500">Nenhuma estrutura corresponde à busca.</p>
+              )}
               {filtered.map((s) => (
                 <div
                   key={s.id}
-                  className={`flex items-center gap-2 px-3 py-2.5 ${
+                  className={`flex items-center gap-2 px-3 py-2.5 transition ${
                     activeId === s.meshKey ? 'bg-teal-50 dark:bg-teal-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
                   }`}
                 >
@@ -301,10 +446,8 @@ export function Anatomy3D() {
                   >
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-medium text-slate-900 dark:text-white truncate">{s.name}</div>
-                      <div className="text-[11px] text-slate-500 truncate">
-                        {s.system} · {s.region}
-                      </div>
+                      <div className="truncate text-sm font-medium text-slate-900 dark:text-white">{s.name}</div>
+                      <div className="truncate text-[11px] text-slate-500">{s.system} · {s.region}</div>
                     </div>
                   </button>
                 </div>
@@ -313,7 +456,7 @@ export function Anatomy3D() {
           </div>
 
           {active && (
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
@@ -340,6 +483,37 @@ export function Anatomy3D() {
               </div>
             </div>
           )}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
+            <div className="mb-1 flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
+              <BookOpen className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              Leituras de referência
+            </div>
+            Síntese própria consultando{' '}
+            <a className="font-medium text-teal-700 underline dark:text-teal-400" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy" target="_blank" rel="noreferrer">
+              OpenStax 19.1 · coração
+            </a>
+            {' '}e{' '}
+            <a className="font-medium text-teal-700 underline dark:text-teal-400" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system" target="_blank" rel="noreferrer">
+              22.1 · sistema respiratório
+            </a>
+            .             <a className="font-medium text-teal-700 underline dark:text-teal-400" href="https://molforge.github.io/human-body/" target="_blank" rel="noreferrer">
+              Human body 3D model
+            </a>
+            {' '}por{' '}
+            <a className="font-medium text-teal-700 underline dark:text-teal-400" href="https://molforge.ai" target="_blank" rel="noreferrer">
+              MolForge
+            </a>
+            , sob{' '}
+            <a className="font-medium text-teal-700 underline dark:text-teal-400" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+              CC BY 4.0
+            </a>
+            {' '}(<a className="font-medium text-teal-700 underline dark:text-teal-400" href={`${import.meta.env.BASE_URL}models/LICENSE-MODEL.txt`} target="_blank" rel="noreferrer">termos</a>
+            ); arquivo 3D sem alterações, com destaques interativos adicionados pela interface. O fornecedor descreve o modelo como diagrama didático, não referência médica.{' '}
+            <a className="font-medium text-teal-700 underline dark:text-teal-400" href={`${import.meta.env.BASE_URL}licenses/THIRD-PARTY-NOTICES.txt`} target="_blank" rel="noreferrer">
+              Avisos de terceiros (Three.js MIT · Draco Apache 2.0)
+            </a>
+            .
+          </div>
         </div>
       </div>
     </div>

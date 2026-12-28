@@ -1,6 +1,6 @@
 # MedBasic Hub
 
-Hub de estudos para o **ciclo básico de medicina (BR)**. Reúne revisão espaçada, questões comentadas, anatomia esquemática, radioanatomia, fórmulas, simulação PK/PD, notas Cornell, planner, casos clínicos e um slot reservado para futura integração de IA. Sem configuração de backend, continua funcionando localmente; com Supabase configurado, oferece conta e sincronização privada.
+Hub de estudos para o **ciclo básico de medicina (BR)**. Reúne revisão espaçada, questões comentadas, anatomia 3D didática, radioanatomia, fórmulas, simulação PK/PD, notas Cornell, planner, casos clínicos e um slot reservado para futura integração de IA. Sem configuração de backend, continua funcionando localmente; com Supabase configurado, oferece conta e sincronização privada.
 
 > **Uso educacional.** Não substitui orientação profissional nem deve ser usado para diagnóstico ou conduta clínica. Imagens e fórmulas são didáticas; revise sempre fontes e diretrizes oficiais.
 
@@ -27,12 +27,18 @@ npm run lint      # oxlint
 3. **Banco de Questões (QBank)** — modo Tutor, gabarito comentado, caderno de erros e formulário "Nova questão".
 4. **Notas Cornell** — Cues + anotações em Markdown + resumo, com modo active recall.
 5. **Planner & Pomodoro** — provas, tópicos por confiança e timer de foco etiquetado.
-6. **Anatomia 3D** — explorador esquemático interativo de estruturas e pérolas clínicas.
+6. **Anatomia 3D** — atlas corporal rotacionável com camadas por sistema, busca, fichas e quiz.
 7. **Radioanatomia** — RX/TC esquemáticos com quiz de estruturas.
 8. **Calculadoras** — IMC, superfície corporal, Cockcroft-Gault, osmolaridade, ânion gap, cálcio corrigido e PAM.
 9. **Simulador PK/PD** — curva concentração plasmática × tempo (Cmax, Ctrough pré-dose, steady state, Ke).
 10. **Casos Clínicos** — raciocínio fisiopatológico em etapas com pistas e feedback.
 11. **Estudo com IA (Em breve)** — slot reservado para futura integração; o contrato tipado está em `src/lib/ai.ts` (`AiDraft`, `AiGenerateRequest`, `AiGenerateResult`, `StudyAiProvider`, `NOT_CONFIGURED`). Nenhuma chamada de LLM, geração local ou chave de API está ativa.
+
+### Modelo anatômico e atribuições
+
+O visualizador usa `public/models/human-body.glb`, modelo da MolForge distribuído sob **CC BY 4.0**. O arquivo do modelo é incluído sem alterações; a interface adiciona rotação, seleção e realces interativos. O crédito e os termos completos estão em [`public/models/LICENSE-MODEL.txt`](./public/models/LICENSE-MODEL.txt). O próprio fornecedor descreve o modelo como diagrama didático, não referência médica.
+
+O decodificador Draco está sob Apache 2.0 em `public/draco/`; a licença completa está junto aos arquivos. Three.js está sob MIT, com aviso em [`public/licenses/THIRD-PARTY-NOTICES.txt`](./public/licenses/THIRD-PARTY-NOTICES.txt). As descrições anatômicas são síntese própria consultando [OpenStax: anatomia do coração](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) e [sistema respiratório](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system). A radioanatomia usa como referência didática [Radiology Assistant: Chest X-Ray](https://radiologyassistant.nl/chest/chest-x-ray/basic-interpretation). Nenhum exame clínico real é incluído.
 
 ## Banco de questões
 

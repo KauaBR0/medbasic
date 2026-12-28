@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, CheckCircle2, XCircle } from 'lucide-react';
+import { Activity, CheckCircle2, Eye, EyeOff, Info, ScanLine, XCircle } from 'lucide-react';
 import { RADIOLOGY_ITEMS } from '../data/radiologyItems';
 import { ModuleHeader } from '../components/ModuleHeader';
 import type { RadiologyItem } from '../types';
@@ -18,68 +18,90 @@ function RadiologySVG({
 
   if (type === 'rx-torax') {
     return (
-      <svg viewBox="0 0 400 500" className="w-full h-full max-h-[520px]">
+      <svg viewBox="0 0 400 500" role="img" aria-label="Radiografia de tórax esquemática em incidência posteroanterior" className="w-full max-h-[620px]">
         <defs>
-          <radialGradient id="lungGrad" cx="50%" cy="40%" r="60%">
-            <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#020617" />
+          <radialGradient id="lungGrad" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stopColor="#020617" />
+            <stop offset="72%" stopColor="#0b1725" />
+            <stop offset="100%" stopColor="#1e293b" />
+          </radialGradient>
+          <linearGradient id="xray-film" x1="0" x2="1">
+            <stop offset="0%" stopColor="#0b1622" />
+            <stop offset="50%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#0b1622" />
+          </linearGradient>
+          <radialGradient id="mediastinum-grad">
+            <stop offset="0%" stopColor="#cbd5e1" stopOpacity=".68" />
+            <stop offset="100%" stopColor="#64748b" stopOpacity=".22" />
           </radialGradient>
         </defs>
-        <rect x="0" y="0" width="400" height="500" fill="#020617" rx="12" />
-        {/* Lungs */}
-        <ellipse cx="145" cy="260" rx="92" ry="150" fill="url(#lungGrad)" />
-        <ellipse cx="255" cy="260" rx="92" ry="150" fill="url(#lungGrad)" />
-        {/* Ribs hints */}
-        {[140, 180, 220, 260, 300, 340].map((y, i) => (
+        <rect x="0" y="0" width="400" height="500" fill="url(#xray-film)" rx="12" />
+        <path d="M104 84Q200 54 296 84L332 128 350 337Q330 389 288 410L112 410Q70 389 50 337L68 128Z" fill="#94a3b8" fillOpacity=".12" stroke="#cbd5e1" strokeOpacity=".18" />
+        <path d="M147 96Q200 119 253 96M144 104 105 121M256 104 295 121" fill="none" stroke="#e2e8f0" strokeOpacity=".62" strokeWidth="5" strokeLinecap="round" />
+        <path d="M200 106V389" stroke="#cbd5e1" strokeOpacity=".22" strokeWidth="12" />
+        <path d="M200 106V389" stroke="#f8fafc" strokeOpacity=".18" strokeWidth="3" />
+        <path d="M95 142Q145 125 188 145L185 337Q149 363 103 336Q78 269 95 142Z" fill="url(#lungGrad)" stroke="#cbd5e1" strokeOpacity=".18" />
+        <path d="M212 145Q255 125 305 142Q322 269 297 336Q251 363 215 337Z" fill="url(#lungGrad)" stroke="#cbd5e1" strokeOpacity=".18" />
+        {/* Posterior ribs */}
+        {[142, 174, 206, 238, 270, 302, 334].map((y, i) => (
           <path
             key={i}
-            d={`M ${70 + i * 5} ${y} Q 200 ${y - 35} ${330 - i * 5} ${y}`}
+            d={`M ${67 + i * 3} ${y} Q 122 ${y - 25} 188 ${y - 2} M 212 ${y - 2} Q 278 ${y - 25} ${333 - i * 3} ${y}`}
             fill="none"
-            stroke="#64748b"
-            strokeWidth="2"
-            opacity="0.35"
+            stroke="#cbd5e1"
+            strokeWidth="2.2"
+            opacity="0.28"
           />
         ))}
-        {/* Trachea */}
-        <rect x="186" y="60" width="28" height="90" rx="8" fill="#334155" opacity="0.8" />
+        <path d="M198 123C170 151 142 181 137 228M202 123C230 151 258 181 263 228M137 228 122 265M137 228 154 270M263 228 245 270M263 228 278 265" fill="none" stroke="#94a3b8" strokeOpacity=".42" strokeWidth="3" strokeLinecap="round" />
+        <path d="M190 107V159Q200 171 210 159V107" fill="#020617" stroke="#cbd5e1" strokeOpacity=".35" strokeWidth="2" />
+        <path d="M190 159 181 174M210 159 219 174" fill="none" stroke="#cbd5e1" strokeOpacity=".5" strokeWidth="3" />
         {/* Heart / mediastinum */}
         <path
-          d="M 170 200 C 150 200 130 230 130 280 C 130 340 170 380 210 400 C 255 375 290 330 285 275 C 280 230 255 200 225 200 L 210 230 L 190 230 Z"
-          fill="#94a3b8"
-          opacity="0.35"
+          d="M 184 208 C 161 202 145 229 146 266 C 147 318 175 363 222 382 C 263 359 284 319 278 267 C 274 232 257 210 235 207 L 222 228 L 203 229 Z"
+          fill="url(#mediastinum-grad)"
+          opacity="0.82"
           stroke="#cbd5e1"
-          strokeWidth="1.5"
+          strokeWidth="2"
         />
-        {/* Aortic knob */}
-        <path d="M 200 150 Q 235 145 245 165 Q 250 185 235 200" fill="none" stroke="#cbd5e1" strokeWidth="3" opacity="0.5" />
-        {/* Diaphragm */}
-        <path d="M 55 365 Q 140 320 195 365" fill="none" stroke="#e2e8f0" strokeWidth="3" opacity="0.7" />
-        <path d="M 205 365 Q 270 335 345 370" fill="none" stroke="#e2e8f0" strokeWidth="3" opacity="0.7" />
+        <path d="M199 184Q205 150 236 153Q258 159 250 190" fill="none" stroke="#e2e8f0" strokeWidth="5" opacity=".62" />
+        <path d="M49 366Q103 342 159 359Q177 365 193 381M207 381Q229 358 266 358Q310 350 351 369" fill="none" stroke="#f1f5f9" strokeWidth="4" opacity=".72" />
+        <path d="M49 369Q100 347 155 364M213 386Q267 362 350 373" fill="none" stroke="#64748b" strokeWidth="1.5" opacity=".45" />
+        <path d="M87 142Q78 240 100 334M313 142Q322 240 300 334" fill="none" stroke="#e2e8f0" strokeWidth="2" opacity=".22" />
+        <rect x="32" y="32" width="24" height="22" rx="4" fill="#020617" stroke="#94a3b8" strokeOpacity=".4" />
+        <text x="44" y="47" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700">R</text>
+        <text x="368" y="47" textAnchor="middle" fill="#94a3b8" fontSize="9" letterSpacing="1">PA</text>
 
         {/* Markers / labels */}
         <g className={labelStyle('t1')}>
           <circle cx="200" cy="100" r="4" fill="#2dd4bf" />
-          <text x="214" y="104" fill="#2dd4bf" fontSize="11" fontWeight="600">Traqueia</text>
+          <text x="214" y="104" fill="#5eead4" fontSize="11" fontWeight="700">Traqueia</text>
+          <path d="M204 100H210" stroke="#2dd4bf" />
         </g>
         <g className={labelStyle('t2')}>
           <circle cx="235" cy="160" r="4" fill="#2dd4bf" />
-          <text x="245" y="164" fill="#2dd4bf" fontSize="11" fontWeight="600">Botão aórtico</text>
+          <text x="246" y="164" fill="#5eead4" fontSize="10" fontWeight="700">Botão aórtico</text>
+          <path d="M239 160H243" stroke="#2dd4bf" />
         </g>
         <g className={labelStyle('t3')}>
           <circle cx="150" cy="290" r="4" fill="#2dd4bf" />
-          <text x="60" y="294" fill="#2dd4bf" fontSize="11" fontWeight="600">Átrio Direito</text>
+          <text x="57" y="289" fill="#5eead4" fontSize="10" fontWeight="700">Borda cardíaca D</text>
+          <path d="M145 290H130" stroke="#2dd4bf" />
         </g>
         <g className={labelStyle('t4')}>
           <circle cx="260" cy="320" r="4" fill="#2dd4bf" />
-          <text x="270" y="324" fill="#2dd4bf" fontSize="11" fontWeight="600">Ventrículo Esq.</text>
+          <text x="270" y="324" fill="#5eead4" fontSize="10" fontWeight="700">Contorno do VE</text>
+          <path d="M264 320H267" stroke="#2dd4bf" />
         </g>
         <g className={labelStyle('t5')}>
-          <circle cx="85" cy="360" r="4" fill="#2dd4bf" />
-          <text x="20" y="390" fill="#2dd4bf" fontSize="10" fontWeight="600">Seio costofrênico D</text>
+          <circle cx="62" cy="369" r="4" fill="#2dd4bf" />
+          <text x="24" y="397" fill="#5eead4" fontSize="9" fontWeight="700">Seio costofrênico D</text>
+          <path d="M62 374 62 388" stroke="#2dd4bf" />
         </g>
         <g className={labelStyle('t6')}>
-          <circle cx="300" cy="355" r="4" fill="#2dd4bf" />
-          <text x="260" y="390" fill="#2dd4bf" fontSize="10" fontWeight="600">Cúpula diafragmática E</text>
+          <circle cx="323" cy="369" r="4" fill="#2dd4bf" />
+          <text x="248" y="397" fill="#5eead4" fontSize="9" fontWeight="700">Cúpula diafragmática E</text>
+          <path d="M323 374 323 388" stroke="#2dd4bf" />
         </g>
       </svg>
     );
@@ -87,49 +109,72 @@ function RadiologySVG({
 
   // TC Crânio axial schematic
   return (
-    <svg viewBox="0 0 400 400" className="w-full h-full max-h-[520px]">
-      <rect x="0" y="0" width="400" height="400" fill="#020617" rx="12" />
-      {/* Skull */}
-      <ellipse cx="200" cy="200" rx="160" ry="140" fill="#1e293b" stroke="#f8fafc" strokeWidth="10" opacity="0.9" />
-      {/* Brain parenchyma */}
-      <ellipse cx="200" cy="205" rx="145" ry="125" fill="#334155" />
+    <svg viewBox="0 0 400 400" role="img" aria-label="Tomografia de crânio axial esquemática sem contraste" className="w-full max-h-[620px]">
+      <defs>
+        <radialGradient id="ct-brain-grad">
+        <stop offset="0%" stopColor="#64748b" />
+        <stop offset="72%" stopColor="#475569" />
+        <stop offset="100%" stopColor="#334155" />
+        </radialGradient>
+        <radialGradient id="ct-skull-grad">
+        <stop offset="82%" stopColor="#e2e8f0" />
+        <stop offset="92%" stopColor="#f8fafc" />
+        <stop offset="100%" stopColor="#64748b" />
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="400" height="400" fill="#080f18" rx="12" />
+      <ellipse cx="200" cy="200" rx="166" ry="148" fill="url(#ct-skull-grad)" />
+      <ellipse cx="200" cy="200" rx="153" ry="135" fill="#0f172a" />
+      <ellipse cx="200" cy="203" rx="145" ry="127" fill="url(#ct-brain-grad)" stroke="#94a3b8" strokeOpacity=".55" strokeWidth="2" />
+      <path d="M78 184Q98 168 116 184M82 222Q101 208 118 222M322 184Q302 168 284 184M318 222Q299 208 282 222" fill="none" stroke="#cbd5e1" strokeOpacity=".35" strokeWidth="5" />
+      <path d="M88 147Q110 124 136 136M312 147Q290 124 264 136M92 260Q116 278 140 267M308 260Q284 278 260 267" fill="none" stroke="#cbd5e1" strokeOpacity=".28" strokeWidth="4" />
+      <path d="M113 203Q132 187 146 205M287 203Q268 187 254 205" fill="none" stroke="#0f172a" strokeWidth="4" />
       {/* Falx */}
       <line x1="200" y1="75" x2="200" y2="150" stroke="#e2e8f0" strokeWidth="3" opacity="0.7" />
       <line x1="200" y1="260" x2="200" y2="330" stroke="#e2e8f0" strokeWidth="2" opacity="0.4" />
+      {/* Deep gray nuclei and white matter landmarks */}
+      <path d="M143 178Q151 165 164 174L169 197Q156 203 146 194ZM257 178Q249 165 236 174L231 197Q244 203 254 194Z" fill="#64748b" />
+      <path d="M153 211Q164 198 181 205L187 229Q172 239 158 229ZM247 211Q236 198 219 205L213 229Q228 239 242 229Z" fill="#64748b" />
+      <path d="M184 193Q192 184 198 192L198 230Q190 235 184 228ZM216 193Q208 184 202 192L202 230Q210 235 216 228Z" fill="#94a3b8" opacity=".68" />
       {/* Ventricles (CSF dark) */}
       <path d="M 170 160 C 165 145 180 135 195 140 L 195 175 C 185 180 170 175 170 160 Z" fill="#0f172a" />
       <path d="M 230 160 C 235 145 220 135 205 140 L 205 175 C 215 180 230 175 230 160 Z" fill="#0f172a" />
       {/* Posterior horns */}
       <ellipse cx="155" cy="250" rx="22" ry="14" fill="#0f172a" />
       <ellipse cx="245" cy="250" rx="22" ry="14" fill="#0f172a" />
-      {/* Thalami */}
-      <ellipse cx="178" cy="210" rx="18" ry="22" fill="#475569" />
-      <ellipse cx="222" cy="210" rx="18" ry="22" fill="#475569" />
-      {/* Third ventricle slit */}
+      {/* Thalami and third ventricle */}
+      <ellipse cx="178" cy="218" rx="17" ry="20" fill="#64748b" stroke="#94a3b8" strokeOpacity=".4" />
+      <ellipse cx="222" cy="218" rx="17" ry="20" fill="#64748b" stroke="#94a3b8" strokeOpacity=".4" />
       <rect x="198" y="185" width="4" height="45" rx="2" fill="#0f172a" />
+      <text x="200" y="34" textAnchor="middle" fill="#cbd5e1" fontSize="9" letterSpacing="1.5">A · ANTERIOR</text>
+      <text x="200" y="378" textAnchor="middle" fill="#cbd5e1" fontSize="9" letterSpacing="1.5">P · POSTERIOR</text>
+      <text x="47" y="205" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontWeight="700">D</text>
+      <text x="353" y="205" textAnchor="middle" fill="#cbd5e1" fontSize="9" fontWeight="700">E</text>
 
       {/* Labels */}
       <g className={labelStyle('c1')}>
         <circle cx="182" cy="155" r="4" fill="#2dd4bf" />
-        <text x="60" y="130" fill="#2dd4bf" fontSize="10" fontWeight="600">Corno anterior (LCR)</text>
+        <text x="35" y="127" fill="#5eead4" fontSize="10" fontWeight="700">Corno frontal</text>
         <line x1="120" y1="135" x2="178" y2="152" stroke="#2dd4bf" strokeWidth="1" />
       </g>
       <g className={labelStyle('c2')}>
-        <circle cx="178" cy="210" r="4" fill="#2dd4bf" />
-        <text x="55" y="220" fill="#2dd4bf" fontSize="11" fontWeight="600">Tálamo</text>
-        <line x1="95" y1="218" x2="172" y2="212" stroke="#2dd4bf" strokeWidth="1" />
+        <circle cx="178" cy="218" r="4" fill="#2dd4bf" />
+        <text x="50" y="238" fill="#5eead4" fontSize="11" fontWeight="700">Tálamo</text>
+        <line x1="91" y1="234" x2="172" y2="220" stroke="#2dd4bf" strokeWidth="1" />
       </g>
       <g className={labelStyle('c3')}>
         <circle cx="245" cy="250" r="4" fill="#2dd4bf" />
-        <text x="265" y="270" fill="#2dd4bf" fontSize="10" fontWeight="600">Corno posterior</text>
+        <text x="267" y="271" fill="#5eead4" fontSize="10" fontWeight="700">Corno occipital</text>
+        <line x1="249" y1="251" x2="263" y2="265" stroke="#2dd4bf" strokeWidth="1" />
       </g>
       <g className={labelStyle('c4')}>
         <circle cx="200" cy="100" r="4" fill="#2dd4bf" />
-        <text x="215" y="105" fill="#2dd4bf" fontSize="11" fontWeight="600">Foice do cérebro</text>
+        <text x="216" y="105" fill="#5eead4" fontSize="10" fontWeight="700">Foice cerebral</text>
+        <line x1="204" y1="100" x2="211" y2="100" stroke="#2dd4bf" strokeWidth="1" />
       </g>
       <g className={labelStyle('c5')}>
         <circle cx="70" cy="200" r="4" fill="#2dd4bf" />
-        <text x="18" y="185" fill="#2dd4bf" fontSize="10" fontWeight="600">Tábua óssea</text>
+        <text x="15" y="184" fill="#5eead4" fontSize="10" fontWeight="700">Calota</text>
       </g>
     </svg>
   );
@@ -162,34 +207,51 @@ export function Radiology() {
   const quizTarget = item.structures.find((s) => s.id === quizTargetId) ?? null;
 
   return (
-    <div>
+    <div className="space-y-5">
       <ModuleHeader
-        title="Radioanatomia Básica"
-        description="Identificação de estruturas em imagens esquemáticas de RX/TC com modo quiz (inspirado em DWV e RadioLogic). Uso educacional."
+        title="Laboratório de Radioanatomia"
+        description="Reconheça marcos anatômicos em esquemas de radiografia e tomografia. Imagens ilustrativas, sem finalidade diagnóstica."
         actions={
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setShowLabels((v) => !v)}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm inline-flex items-center gap-1.5 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
             >
               {showLabels ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              {showLabels ? 'Ocultar labels' : 'Mostrar labels'}
+              {showLabels ? 'Ocultar legendas' : 'Mostrar legendas'}
             </button>
             <button
               type="button"
               onClick={startQuiz}
-              className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 cursor-pointer"
             >
-              Iniciar Quiz
+              <Activity className="h-4 w-4" />
+              Praticar
             </button>
           </div>
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-          <div className="flex gap-2 mb-4 overflow-x-auto">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+        <section className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 text-white shadow-xl xl:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-400/10 text-sky-300">
+                <ScanLine className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold">Visualizador didático</div>
+                <div className="text-xs text-slate-400">Orientação e marcos anatômicos</div>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
+              <Info className="h-3.5 w-3.5" />
+              Esquema sintético
+            </span>
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto border-b border-white/10 px-5 py-3">
             {RADIOLOGY_ITEMS.map((r) => (
               <button
                 type="button"
@@ -200,10 +262,11 @@ export function Radiology() {
                   setQuizResult(null);
                   setShowLabels(true);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                aria-pressed={selectedId === r.id}
+                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                   selectedId === r.id
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    ? 'border-teal-400/50 bg-teal-500/15 text-teal-200'
+                    : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 {r.modality}
@@ -211,21 +274,26 @@ export function Radiology() {
             ))}
           </div>
 
-          <div className="rounded-xl overflow-hidden border border-slate-800 bg-black">
+          <div className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_45%,rgba(56,189,248,0.08),transparent_62%),#080f18] px-2 py-3 sm:px-5">
             <RadiologySVG
               type={item.svgType}
               showLabels={showLabels && !quizMode}
               activeStructureId={quizMode && quizResult ? quizTargetId : null}
             />
           </div>
-        </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-3 text-[11px] text-slate-400">
+            <span>{item.region} · {item.modality}</span>
+            <span className="font-medium uppercase tracking-[0.16em] text-slate-500">Não representa imagem clínica real</span>
+          </div>
+        </section>
 
-        <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
-            <div className="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+        <div className="space-y-4 xl:col-span-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+              <span className="h-2 w-2 rounded-full bg-teal-500" />
               {item.modality}
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">{item.title}</h3>
+            <h3 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{item.title}</h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
               {item.teachingPoint}
             </p>
@@ -273,24 +341,36 @@ export function Radiology() {
               )}
             </div>
           ) : (
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-                Estruturas para identificar
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+                <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Guia de leitura</div>
+                <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">Marcos anatômicos</div>
               </div>
-              <ul className="space-y-2">
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {item.structures.map((s) => (
-                  <li key={s.id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800">
-                    <div className="text-sm font-medium text-slate-900 dark:text-white">{s.label}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{s.hint}</div>
+                  <li key={s.id} className="flex gap-3 px-5 py-3">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal-500 shadow-[0_0_0_4px_rgba(20,184,166,0.12)]" />
+                    <div>
+                      <div className="text-sm font-semibold text-slate-900 dark:text-white">{s.label}</div>
+                      <div className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{s.hint}</div>
+                    </div>
                   </li>
                 ))}
               </ul>
             </div>
           )}
 
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 px-1">
-            ⚠️ Imagens esquemáticas para fins educacionais (ciclo básico). Não usar para diagnóstico clínico.
-          </p>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
+            <div className="mb-1 flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
+              <Info className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              Referência e segurança
+            </div>
+            Orientação didática sintetizada a partir do{' '}
+            <a className="font-medium text-teal-700 underline dark:text-teal-400" href="https://radiologyassistant.nl/chest/chest-x-ray/basic-interpretation" target="_blank" rel="noreferrer">
+              Radiology Assistant: Chest X-Ray
+            </a>
+            . Este módulo não contém exames reais e não deve ser usado para diagnóstico.
+          </div>
         </div>
       </div>
     </div>
