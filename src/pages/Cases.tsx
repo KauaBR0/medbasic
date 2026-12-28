@@ -3,8 +3,9 @@ import { Eye, Lightbulb, CheckCircle2 } from 'lucide-react';
 import { SEED_CASES } from '../data/seedCases';
 import { ModuleHeader } from '../components/ModuleHeader';
 import { SubjectBadge } from '../components/SubjectBadge';
+import type { Subject } from '../types';
 
-export function Cases() {
+export function Cases({ subjects }: { subjects: Subject[] }) {
   const [selectedId, setSelectedId] = useState(SEED_CASES[0].id);
   const [studentHypothesis, setStudentHypothesis] = useState('');
   const [studentMechanism, setStudentMechanism] = useState('');
@@ -45,7 +46,7 @@ export function Cases() {
                   : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
-              <SubjectBadge subject={c.subject} />
+              <SubjectBadge subject={c.subject} subjects={subjects} />
               <div className="font-semibold text-sm text-slate-900 dark:text-white mt-2">
                 {c.title}
               </div>
@@ -56,7 +57,7 @@ export function Cases() {
         <div className="lg:col-span-8 space-y-4">
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-2">
-              <SubjectBadge subject={active.subject} />
+              <SubjectBadge subject={active.subject} subjects={subjects} />
             </div>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">{active.title}</h3>
             <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed mt-3">

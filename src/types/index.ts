@@ -1,13 +1,4 @@
-export type SubjectId =
-  | 'anatomia'
-  | 'fisiologia'
-  | 'bioquimica'
-  | 'histologia'
-  | 'farmacologia'
-  | 'microbiologia'
-  | 'patologia'
-  | 'imunologia'
-  | 'embriologia';
+export type SubjectId = string;
 
 export interface Subject {
   id: SubjectId;
@@ -27,6 +18,7 @@ export type ModuleId =
   | 'radiologia'
   | 'simulacoes'
   | 'planner'
+  | 'agenda'
   | 'casos'
   | 'ia';
 
@@ -69,12 +61,19 @@ export interface QuestionAttempt {
 export interface CornellNote {
   id: string;
   subject: SubjectId;
+  folderId?: string;
   title: string;
   cues: string; // Perguntas / palavras-chave (coluna esquerda)
   content: string; // Anotações principais (Markdown)
   summary: string; // Resumo (rodapé)
   tags: string[];
   updatedAt: string;
+}
+
+export interface NoteFolder {
+  id: string;
+  name: string;
+  subject: SubjectId;
 }
 
 export interface ExamPlan {
@@ -95,6 +94,19 @@ export interface PomodoroLog {
   subject: SubjectId;
   minutes: number;
   completedAt: string;
+}
+
+export type AgendaCategory = 'atividade' | 'prova' | 'trabalho' | 'outro';
+
+export type AgendaReminderId = '3-days' | '2-days' | '1-day' | '1-hour';
+
+export interface AgendaItem {
+  id: string;
+  title: string;
+  category: AgendaCategory;
+  startsAt: string;
+  details: string;
+  remindersSent: AgendaReminderId[];
 }
 
 export interface ClinicalCase {

@@ -1,15 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, XCircle, RotateCcw, BookMarked, Plus, Trash2, Info } from 'lucide-react';
-import type { Question, QuestionAttempt, SubjectId } from '../types';
-import { SUBJECTS } from '../data/subjects';
+import type { Question, QuestionAttempt, Subject, SubjectId } from '../types';
 import { ModuleHeader } from '../components/ModuleHeader';
 import { SubjectBadge } from '../components/SubjectBadge';
+import { SubjectManager, type SubjectManagementProps } from '../components/SubjectManager';
 
-interface QBankProps {
+interface QBankProps extends SubjectManagementProps {
   questions: Question[];
   setQuestions: React.Dispatch<React.SetStateAction<Question[]>>;
   attempts: QuestionAttempt[];
   setAttempts: React.Dispatch<React.SetStateAction<QuestionAttempt[]>>;
+  subjects: Subject[];
   initialSubject?: SubjectId | null;
 }
 
@@ -24,7 +25,15 @@ function originOf(q: Question): Exclude<OriginFilter, 'all'> {
   return 'geral';
 }
 
-export function QBank({ questions, setQuestions, attempts, setAttempts, initialSubject }: QBankProps) {
+export function QBank({
+  questions,
+  setQuestions,
+  attempts,
+  setAttempts,
+  subjects,
+  initialSubject,
+  ...subjectManagementProps
+}: QBankProps) {
   const [filterSubject, setFilterSubject] = useState<'all' | SubjectId>(
     initialSubject ?? 'all'
   );
@@ -35,7 +44,7 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
   const [showCreate, setShowCreate] = useState(false);
 
   // "Nova questão" form
-  const [newSubject, setNewSubject] = useState<SubjectId>('fisiologia');
+  const [newSubject, setNewSubject] = useState<SubjectId>(subjects[0]?.id ?? 'fisiologia');
   const [newDifficulty, setNewDifficulty] = useState<Question['difficulty']>('Média');
   const [newStem, setNewStem] = useState('');
   const [newOptions, setNewOptions] = useState(['', '', '', '', '']);
@@ -44,6 +53,14 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
   const [newSource, setNewSource] = useState('');
 
   const questionIds = useMemo(() => new Set(questions.map((q) => q.id)), [questions]);
+
+  const activeFilterSubject =
+    filterSubject === 'all' || subjects.some((item) => item.id === filterSubject)
+      ? filterSubject
+      : 'all';
+  const activeCreateSubject = subjects.some((item) => item.id === newSubject)
+    ? newSubject
+    : subjects[0]?.id ?? '';
 
   const wrongIds = useMemo(() => {
     const latest = new Map<string, QuestionAttempt>();
@@ -58,10 +75,12 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
   const pool = useMemo(() => {
     let list = questions;
     if (filterOrigin !== 'all') list = list.filter((q) => originOf(q) === filterOrigin);
-    if (filterSubject !== 'all') list = list.filter((q) => q.subject === filterSubject);
+    if (activeFilterSubject !== 'all') {
+      list = list.filter((q) => q.subject === activeFilterSubject);
+    }
     if (viewMode === 'erros') list = list.filter((q) => wrongIds.has(q.id));
     return list;
-  }, [questions, filterOrigin, filterSubject, viewMode, wrongIds]);
+  }, [questions, filterOrigin, activeFilterSubject, viewMode, wrongIds]);
 
   const poolQuestion = pool[currentIdx % Math.max(1, pool.length)] ?? null;
   // Pin the answered question until "Próxima questão", even if it leaves the
@@ -117,7 +136,7 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
 
     const created: Question = {
       id: makeQuestionId(),
-      subject: newSubject,
+      subject: activeCreateSubject,
       difficulty: newDifficulty,
       stem: newStem.trim(),
       options: filledOptionIndices.map((i) => newOptions[i].trim()),
@@ -202,6 +221,7 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
             >
               <RotateCcw className="w-4 h-4" />
             </button>
+            <SubjectManager {...subjectManagementProps} subjects={subjects} />
           </div>
         }
       />
@@ -236,11 +256,11 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
             <label className="text-xs text-slate-600 dark:text-slate-400">
               Disciplina
               <select
-                value={newSubject}
+                value={activeCreateSubject}
                 onChange={(e) => setNewSubject(e.target.value as SubjectId)}
                 className={INPUT_CLS + ' mt-1'}
               >
-                {SUBJECTS.map((s) => (
+                {subjects.map((s) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
               </select>
@@ -396,14 +416,14 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
             setSelected(null);
           }}
           className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer ${
-            filterSubject === 'all'
+            activeFilterSubject === 'all'
               ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
               : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
           }`}
         >
           Todas
         </button>
-        {SUBJECTS.map((s) => (
+        {subjects.map((s) => (
           <button
             type="button"
             key={s.id}
@@ -413,7 +433,7 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
               setSelected(null);
             }}
             className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer ${
-              filterSubject === s.id
+              activeFilterSubject === s.id
                 ? 'bg-teal-600 text-white'
                 : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
             }`}
@@ -427,7 +447,7 @@ export function QBank({ questions, setQuestions, attempts, setAttempts, initialS
         <div className="max-w-3xl mx-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <SubjectBadge subject={q.subject} />
+              <SubjectBadge subject={q.subject} subjects={subjects} />
               <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
                 {q.difficulty}
               </span>

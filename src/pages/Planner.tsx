@@ -1,19 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw, Plus, Trash2, CheckSquare, Square } from 'lucide-react';
-import type { ExamPlan, PomodoroLog, SubjectId } from '../types';
-import { SUBJECTS } from '../data/subjects';
+import type { ExamPlan, PomodoroLog, Subject, SubjectId } from '../types';
 import { formatLocalDateTime, todayISO } from '../lib/fsrs';
 import { ModuleHeader } from '../components/ModuleHeader';
 import { SubjectBadge } from '../components/SubjectBadge';
+import { SubjectManager, type SubjectManagementProps } from '../components/SubjectManager';
 
-interface PlannerProps {
+interface PlannerProps extends SubjectManagementProps {
   exams: ExamPlan[];
   setExams: React.Dispatch<React.SetStateAction<ExamPlan[]>>;
   logs: PomodoroLog[];
   setLogs: React.Dispatch<React.SetStateAction<PomodoroLog[]>>;
+  subjects: Subject[];
 }
 
-export function Planner({ exams, setExams, logs, setLogs }: PlannerProps) {
+export function Planner({
+  exams,
+  setExams,
+  logs,
+  setLogs,
+  subjects,
+  ...subjectManagementProps
+}: PlannerProps) {
   // Pomodoro state
   const [pomMinutes, setPomMinutes] = useState(25);
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -27,6 +35,13 @@ export function Planner({ exams, setExams, logs, setLogs }: PlannerProps) {
   const [newTopicsText, setNewTopicsText] = useState('');
 
   const completionHandledRef = useRef(false);
+
+  const activePomSubject = subjects.some((subject) => subject.id === pomSubject)
+    ? pomSubject
+    : subjects.find((subject) => subject.id === 'fisiologia')?.id ?? subjects[0]?.id ?? '';
+  const activeNewSubject = subjects.some((subject) => subject.id === newSubject)
+    ? newSubject
+    : subjects.find((subject) => subject.id === 'anatomia')?.id ?? subjects[0]?.id ?? '';
 
   useEffect(() => {
     if (!running) return;
@@ -49,14 +64,14 @@ export function Planner({ exams, setExams, logs, setLogs }: PlannerProps) {
     setLogs((old) => [
       {
         id: `pom-${Date.now()}`,
-        subject: pomSubject,
+        subject: activePomSubject,
         minutes: pomMinutes,
         completedAt: formatLocalDateTime(new Date()),
       },
       ...old,
     ]);
     setSecondsLeft(pomMinutes * 60);
-  }, [running, secondsLeft, pomMinutes, pomSubject, setLogs]);
+  }, [running, secondsLeft, pomMinutes, activePomSubject, setLogs]);
 
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
@@ -75,7 +90,7 @@ export function Planner({ exams, setExams, logs, setLogs }: PlannerProps) {
         done: false,
       }));
     setExams((prev) => [
-      { id: `exam-${Date.now()}`, title: newTitle.trim(), subject: newSubject, examDate: newDate, topics },
+      { id: `exam-${Date.now()}`, title: newTitle.trim(), subject: activeNewSubject, examDate: newDate, topics },
       ...prev,
     ]);
     setNewTitle('');
@@ -124,6 +139,7 @@ export function Planner({ exams, setExams, logs, setLogs }: PlannerProps) {
       <ModuleHeader
         title="Planner & Pomodoro"
         description="Organize provas e tópicos por confiança com timer Pomodoro etiquetado (inspirado em study-revision-planner e Tomato)."
+        actions={<SubjectManager {...subjectManagementProps} subjects={subjects} />}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -160,11 +176,11 @@ export function Planner({ exams, setExams, logs, setLogs }: PlannerProps) {
 
             <select
               aria-label="Disciplina do Pomodoro"
-              value={pomSubject}
+              value={activePomSubject}
               onChange={(e) => setPomSubject(e.target.value as SubjectId)}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm mb-4"
             >
-              {SUBJECTS.map((s) => (
+              {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
                   Disciplina: {s.name}
                 </option>
@@ -215,11 +231,11 @@ export function Planner({ exams, setExams, logs, setLogs }: PlannerProps) {
             <div className="grid grid-cols-2 gap-2">
               <select
                 aria-label="Disciplina da prova"
-                value={newSubject}
+                value={activeNewSubject}
                 onChange={(e) => setNewSubject(e.target.value as SubjectId)}
                 className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs"
               >
-                {SUBJECTS.map((s) => (
+                {subjects.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
                   </option>
@@ -269,7 +285,7 @@ export function Planner({ exams, setExams, logs, setLogs }: PlannerProps) {
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <SubjectBadge subject={exam.subject} />
+                      <SubjectBadge subject={exam.subject} subjects={subjects} />
                       <span className="text-xs font-semibold text-teal-600 dark:text-teal-400">
                         {exam.examDate} ({diffDays > 0 ? `em ${diffDays}d` : diffDays === 0 ? 'Hoje' : 'Passou'})
                       </span>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import type { SubjectId } from '../types';
-import { SUBJECTS } from '../data/subjects';
+import type { Subject, SubjectId } from '../types';
+import { DEFAULT_SUBJECTS } from '../data/subjects';
 
 export const STORAGE_PREFIX = 'medbasic_hub_v1_';
 export const storageKey = (key: string): string => STORAGE_PREFIX + key;
@@ -8,20 +8,30 @@ export const storageKey = (key: string): string => STORAGE_PREFIX + key;
 /** Allowlist of persisted keys accepted by backup restore. */
 export const IMPORTABLE_KEYS = [
   'flashcards',
+  'subjects',
   'questions',
   'attempts',
   'notes',
+  'note_folders',
   'exams',
   'pomodoro_logs',
+  'agenda_items',
   'theme',
 ] as const;
 
 const DATA_KEYS: readonly string[] = IMPORTABLE_KEYS.filter((k) => k !== 'theme');
 const KNOWN_KEYS = new Set<string>(IMPORTABLE_KEYS);
 
-const SUBJECT_IDS = new Set<string>(SUBJECTS.map((s) => s.id));
+const CUSTOM_SUBJECT_COLOR =
+  'bg-slate-100 text-slate-800 dark:bg-slate-950/60 dark:text-slate-300';
+const SUBJECT_COLORS = new Set([
+  ...DEFAULT_SUBJECTS.map((subject) => subject.color),
+  CUSTOM_SUBJECT_COLOR,
+]);
 const QUESTION_DIFFICULTIES = new Set(['Fácil', 'Média', 'Difícil']);
 const CONFIDENCE_LEVELS = new Set(['baixa', 'media', 'alta']);
+const AGENDA_CATEGORIES = new Set(['atividade', 'prova', 'trabalho', 'outro']);
+const AGENDA_REMINDERS = new Set(['3-days', '2-days', '1-day', '1-hour']);
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -30,8 +40,17 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isStrArray = (v: unknown): boolean => Array.isArray(v) && v.every(isStr);
 const optional = (v: unknown, predicate: (x: unknown) => boolean): boolean =>
   v === undefined || predicate(v);
-const isSubjectId = (v: unknown): v is SubjectId => isStr(v) && SUBJECT_IDS.has(v);
+const isSubjectId = (v: unknown): v is SubjectId => nonEmptyStr(v);
 const nonEmptyStr = (v: unknown): boolean => isStr(v) && v.trim().length > 0;
+const isValidSubject = (v: unknown): v is Subject =>
+  isRecord(v) &&
+  nonEmptyStr(v.id) &&
+  nonEmptyStr(v.name) &&
+  nonEmptyStr(v.short) &&
+  isStr(v.color) &&
+  SUBJECT_COLORS.has(v.color) &&
+  isStr(v.accentHex) &&
+  /^#[0-9a-fA-F]{6}$/.test(v.accentHex);
 const isISODate = (v: unknown): boolean => {
   if (!isStr(v) || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
   const [y, m, d] = v.split('-').map(Number);
@@ -39,6 +58,21 @@ const isISODate = (v: unknown): boolean => {
   return parsed.getFullYear() === y && parsed.getMonth() === m - 1 && parsed.getDate() === d;
 };
 const isParseableDate = (v: unknown): boolean => isStr(v) && !Number.isNaN(Date.parse(v));
+const isLocalDateTime = (v: unknown): boolean => {
+  if (!isStr(v) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return false;
+  const parsed = new Date(v);
+  if (Number.isNaN(parsed.getTime())) return false;
+  const [date, time] = v.split('T');
+  const [year, month, day] = date.split('-').map(Number);
+  const [hours, minutes] = time.split(':').map(Number);
+  return (
+    parsed.getFullYear() === year &&
+    parsed.getMonth() === month - 1 &&
+    parsed.getDate() === day &&
+    parsed.getHours() === hours &&
+    parsed.getMinutes() === minutes
+  );
+};
 
 const isValidFlashcard = (v: unknown): boolean =>
   isRecord(v) &&
@@ -88,12 +122,16 @@ const isValidNote = (v: unknown): boolean =>
   isRecord(v) &&
   nonEmptyStr(v.id) &&
   isSubjectId(v.subject) &&
+  optional(v.folderId, nonEmptyStr) &&
   isStr(v.title) &&
   isStr(v.cues) &&
   isStr(v.content) &&
   isStr(v.summary) &&
   isParseableDate(v.updatedAt) &&
   optional(v.tags, isStrArray);
+
+const isValidNoteFolder = (v: unknown): boolean =>
+  isRecord(v) && nonEmptyStr(v.id) && nonEmptyStr(v.name) && isSubjectId(v.subject);
 
 const isValidExam = (v: unknown): boolean =>
   isRecord(v) &&
@@ -121,18 +159,44 @@ const isValidPomodoroLog = (v: unknown): boolean =>
   v.minutes <= 600 &&
   isParseableDate(v.completedAt);
 
+const isValidAgendaItem = (v: unknown): boolean =>
+  isRecord(v) &&
+  nonEmptyStr(v.id) &&
+  nonEmptyStr(v.title) &&
+  isStr(v.category) &&
+  AGENDA_CATEGORIES.has(v.category) &&
+  isLocalDateTime(v.startsAt) &&
+  isStr(v.details) &&
+  Array.isArray(v.remindersSent) &&
+  v.remindersSent.every((reminder) => isStr(reminder) && AGENDA_REMINDERS.has(reminder));
+
 const ITEM_VALIDATORS: Record<string, (item: unknown) => boolean> = {
   flashcards: isValidFlashcard,
   questions: isValidQuestion,
   attempts: isValidAttempt,
   notes: isValidNote,
+  note_folders: isValidNoteFolder,
   exams: isValidExam,
   pomodoro_logs: isValidPomodoroLog,
+  agenda_items: isValidAgendaItem,
+  subjects: isValidSubject,
 };
 
 /** Deep runtime validation for every persisted key (top level + every item). */
 export function isValidPersisted(key: string, value: unknown): boolean {
   if (key === 'theme') return value === 'dark' || value === 'light';
+  if (key === 'subjects') {
+    if (!Array.isArray(value)) return false;
+    const validSubjects = value.filter(isValidSubject);
+    if (validSubjects.length !== value.length) return false;
+    const ids = new Set(validSubjects.map((subject) => subject.id));
+    const names = validSubjects.map((subject) => subject.name.trim().toLocaleLowerCase('pt-BR'));
+    return (
+      ids.size === validSubjects.length &&
+      new Set(names).size === names.length &&
+      DEFAULT_SUBJECTS.every((subject) => ids.has(subject.id))
+    );
+  }
   const itemValidator = ITEM_VALIDATORS[key];
   if (!itemValidator) return false;
   return Array.isArray(value) && value.every(itemValidator);
@@ -238,6 +302,44 @@ export function importAllData(jsonStr: string): boolean {
     if (!entries.some(([k]) => DATA_KEYS.includes(k))) return false;
     for (const [k, v] of entries) {
       if (!isValidPersisted(k, v)) return false;
+    }
+
+    const importedSubjects = entries.find(([key]) => key === 'subjects')?.[1];
+    const subjectIds = new Set(DEFAULT_SUBJECTS.map((subject) => subject.id));
+    if (Array.isArray(importedSubjects)) {
+      importedSubjects.forEach((subject) => {
+        if (isValidSubject(subject)) subjectIds.add(subject.id);
+      });
+    }
+    for (const [key, value] of entries) {
+      if (
+        ['flashcards', 'questions', 'notes', 'note_folders', 'exams', 'pomodoro_logs'].includes(key) &&
+        Array.isArray(value) &&
+        value.some((item) => isRecord(item) && !subjectIds.has(String(item.subject)))
+      ) {
+        return false;
+      }
+    }
+
+    const importedNotes = entries.find(([key]) => key === 'notes')?.[1];
+    if (Array.isArray(importedNotes)) {
+      const importedFolders = entries.find(([key]) => key === 'note_folders')?.[1];
+      const folderSubjects = new Map<string, unknown>();
+      if (Array.isArray(importedFolders)) {
+        importedFolders.forEach((folder) => {
+          if (isRecord(folder) && isStr(folder.id)) folderSubjects.set(folder.id, folder.subject);
+        });
+      }
+      if (
+        importedNotes.some(
+          (note) =>
+            !isRecord(note) ||
+            (note.folderId !== undefined &&
+              (!isStr(note.folderId) || folderSubjects.get(note.folderId) !== note.subject))
+        )
+      ) {
+        return false;
+      }
     }
 
     const snapshot = new Map<string, string>();

@@ -4,6 +4,7 @@ import {
   ListChecks,
   BookOpen,
   CalendarClock,
+  CalendarDays,
   Box,
   Scan,
   Calculator,
@@ -23,11 +24,13 @@ import type {
   PomodoroLog,
   Question,
   QuestionAttempt,
+  Subject,
   SubjectId,
 } from '../types';
 import { formatLocalISO, isDueToday, todayISO } from '../lib/fsrs';
 import { getLatestAttempts, getSubjectProgress } from '../lib/progress';
-import { SUBJECTS, getSubject } from '../data/subjects';
+import { getSubject } from '../data/subjects';
+import { SubjectManager, type SubjectManagementProps } from '../components/SubjectManager';
 
 interface DashboardProps {
   onNavigate: (id: ModuleId) => void;
@@ -38,6 +41,8 @@ interface DashboardProps {
   questions: Question[];
   attempts: QuestionAttempt[];
   notes: CornellNote[];
+  subjects: Subject[];
+  subjectManagementProps: SubjectManagementProps;
   exams: ExamPlan[];
   pomodoroLogs: PomodoroLog[];
   examplesActive: boolean;
@@ -54,6 +59,8 @@ export function Dashboard({
   questions,
   attempts,
   notes,
+  subjects,
+  subjectManagementProps,
   exams,
   pomodoroLogs,
   examplesActive,
@@ -69,7 +76,7 @@ export function Dashboard({
   const correctCount = [...latestAttempts.values()].filter((a) => a.isCorrect).length;
   const wrongCount = answeredCount - correctCount;
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
-  const subjectProgress = getSubjectProgress(SUBJECTS, questions, attempts, flashcards, notes);
+  const subjectProgress = getSubjectProgress(subjects, questions, attempts, flashcards, notes);
 
   const today = todayISO();
   const focusMinutesToday = pomodoroLogs
@@ -97,6 +104,7 @@ export function Dashboard({
     { id: 'simulacoes', title: 'Simulador PK/PD', desc: 'Curva concentração × tempo', icon: Activity, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400' },
     { id: 'notas', title: 'Notas Cornell', desc: 'Markdown + modo active recall', icon: BookOpen, color: 'text-purple-600 bg-purple-50 dark:bg-purple-950/60 dark:text-purple-400' },
     { id: 'planner', title: 'Planner & Pomodoro', desc: 'Provas, metas e foco', icon: CalendarClock, color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-950/60 dark:text-cyan-400' },
+    { id: 'agenda', title: 'Agenda Acadêmica', desc: 'Atividades, provas e trabalhos', icon: CalendarDays, color: 'text-violet-600 bg-violet-50 dark:bg-violet-950/60 dark:text-violet-400' },
     { id: 'casos', title: 'Casos Clínicos', desc: 'Raciocínio fisiopatológico', icon: Stethoscope, color: 'text-red-600 bg-red-50 dark:bg-red-950/60 dark:text-red-400' },
     { id: 'ia', title: 'Estudo com IA', desc: 'Em breve · slot reservado', icon: Sparkles, color: 'text-violet-600 bg-violet-50 dark:bg-violet-950/60 dark:text-violet-400' },
   ];
@@ -275,16 +283,19 @@ export function Dashboard({
       <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
           <h3 className="font-semibold text-slate-900 dark:text-white">Progresso por disciplina</h3>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            Aproveitamento pelo último attempt de cada questão
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Aproveitamento pelo último attempt de cada questão
+            </span>
+            <SubjectManager {...subjectManagementProps} subjects={subjects} />
+          </div>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
           Veja cobertura do banco, acertos e flashcards pendentes para decidir onde focar.
         </p>
         <ul className="divide-y divide-slate-100 dark:divide-slate-800">
           {subjectProgress.map((row) => {
-            const subject = getSubject(row.subject);
+            const subject = getSubject(row.subject, subjects);
             const pct =
               row.totalQuestions > 0 ? Math.round((row.answeredQuestions / row.totalQuestions) * 100) : 0;
             return (
@@ -392,7 +403,7 @@ export function Dashboard({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {upcomingExams.map((exam) => {
-              const s = getSubject(exam.subject);
+              const s = getSubject(exam.subject, subjects);
               const d = daysUntil(exam.examDate);
               const done = exam.topics.filter((t) => t.done).length;
               const pct = exam.topics.length ? Math.round((done / exam.topics.length) * 100) : 0;

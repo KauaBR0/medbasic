@@ -9,6 +9,7 @@ import {
   Scan,
   Activity,
   CalendarClock,
+  CalendarDays,
   Stethoscope,
   Sparkles,
   Menu,
@@ -39,6 +40,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'qbank', label: 'Banco de Questões', icon: ListChecks, group: 'principal' },
   { id: 'notas', label: 'Notas Cornell', icon: BookOpen, group: 'principal' },
   { id: 'planner', label: 'Planner & Pomodoro', icon: CalendarClock, group: 'principal' },
+  { id: 'agenda', label: 'Agenda Acadêmica', icon: CalendarDays, group: 'principal' },
 
   { id: 'anatomia', label: 'Anatomia 3D', icon: Box, group: 'ferramentas' },
   { id: 'radiologia', label: 'Radioanatomia', icon: Scan, group: 'ferramentas' },

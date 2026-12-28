@@ -1,18 +1,25 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, RotateCcw, Trash2, CheckCircle2, Eye } from 'lucide-react';
-import type { Flashcard, FsrsRating, SubjectId } from '../types';
-import { SUBJECTS } from '../data/subjects';
+import type { Flashcard, FsrsRating, Subject, SubjectId } from '../types';
 import { isDueToday, previewIntervalLabel, scheduleCard, todayISO } from '../lib/fsrs';
 import { ModuleHeader } from '../components/ModuleHeader';
 import { SubjectBadge } from '../components/SubjectBadge';
+import { SubjectManager, type SubjectManagementProps } from '../components/SubjectManager';
 
-interface FlashcardsProps {
+interface FlashcardsProps extends SubjectManagementProps {
   cards: Flashcard[];
   setCards: React.Dispatch<React.SetStateAction<Flashcard[]>>;
+  subjects: Subject[];
   initialSubject?: SubjectId | null;
 }
 
-export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps) {
+export function Flashcards({
+  cards,
+  setCards,
+  subjects,
+  initialSubject,
+  ...subjectManagementProps
+}: FlashcardsProps) {
   const [filterSubject, setFilterSubject] = useState<'all' | SubjectId>(
     initialSubject ?? 'all'
   );
@@ -20,14 +27,25 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
   const [showAnswer, setShowAnswer] = useState(false);
 
   // Create form
-  const [subject, setSubject] = useState<SubjectId>('fisiologia');
+  const [subject, setSubject] = useState<SubjectId>(subjects[0]?.id ?? 'fisiologia');
   const [front, setFront] = useState('');
   const [back, setBack] = useState('');
   const [source, setSource] = useState('');
 
+  const activeFilterSubject =
+    filterSubject === 'all' || subjects.some((item) => item.id === filterSubject)
+      ? filterSubject
+      : 'all';
+  const activeCreateSubject = subjects.some((item) => item.id === subject)
+    ? subject
+    : subjects[0]?.id ?? '';
+
   const filtered = useMemo(
-    () => (filterSubject === 'all' ? cards : cards.filter((c) => c.subject === filterSubject)),
-    [cards, filterSubject]
+    () =>
+      activeFilterSubject === 'all'
+        ? cards
+        : cards.filter((card) => card.subject === activeFilterSubject),
+    [cards, activeFilterSubject]
   );
 
   const dueQueue = useMemo(() => filtered.filter(isDueToday), [filtered]);
@@ -45,7 +63,7 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
     if (!front.trim() || !back.trim()) return;
     const newCard: Flashcard = {
       id: `fc-${Date.now()}`,
-      subject,
+      subject: activeCreateSubject,
       front: front.trim(),
       back: back.trim(),
       source: source.trim() || undefined,
@@ -86,7 +104,7 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
         title="Flashcards (FSRS)"
         description="Revisão espaçada inspirada no FSRS4Anki e StudyOS, organizada pelas disciplinas do ciclo básico."
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setMode('review')}
@@ -117,6 +135,7 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
               <Plus className="w-4 h-4" />
               Novo Card
             </button>
+            <SubjectManager {...subjectManagementProps} subjects={subjects} />
           </div>
         }
       />
@@ -130,14 +149,14 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
             setShowAnswer(false);
           }}
           className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer ${
-            filterSubject === 'all'
+            activeFilterSubject === 'all'
               ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
               : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
           }`}
         >
           Todas
         </button>
-        {SUBJECTS.map((s) => (
+        {subjects.map((s) => (
           <button
             type="button"
             key={s.id}
@@ -146,7 +165,7 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
               setShowAnswer(false);
             }}
             className={`px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer ${
-              filterSubject === s.id
+              activeFilterSubject === s.id
                 ? 'bg-teal-600 text-white'
                 : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
             }`}
@@ -161,7 +180,7 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
           {currentCard ? (
             <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
               <div className="flex items-center justify-between mb-5">
-                <SubjectBadge subject={currentCard.subject} />
+                <SubjectBadge subject={currentCard.subject} subjects={subjects} />
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   Fila restante: {dueQueue.length} · Reps: {currentCard.reps}
                 </span>
@@ -245,7 +264,7 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <SubjectBadge subject={card.subject} />
+                  <SubjectBadge subject={card.subject} subjects={subjects} />
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     Próx.: {card.dueDate}
                   </span>
@@ -285,11 +304,11 @@ export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps)
               Disciplina
             </label>
             <select
-              value={subject}
+              value={activeCreateSubject}
               onChange={(e) => setSubject(e.target.value as SubjectId)}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
             >
-              {SUBJECTS.map((s) => (
+              {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>

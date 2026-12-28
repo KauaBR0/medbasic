@@ -1,6 +1,6 @@
 import type { Subject, SubjectId } from '../types';
 
-export const SUBJECTS: Subject[] = [
+export const DEFAULT_SUBJECTS: Subject[] = [
   {
     id: 'anatomia',
     name: 'Anatomia',
@@ -66,6 +66,16 @@ export const SUBJECTS: Subject[] = [
   },
 ];
 
-export function getSubject(id: SubjectId): Subject {
-  return SUBJECTS.find((s) => s.id === id) ?? SUBJECTS[0];
+export const SUBJECTS = DEFAULT_SUBJECTS;
+
+export function getSubject(id: SubjectId, subjects: readonly Subject[] = DEFAULT_SUBJECTS): Subject {
+  return (
+    subjects.find((subject) => subject.id === id) ?? {
+      id,
+      name: id,
+      short: id.slice(0, 6).toUpperCase(),
+      color: 'bg-slate-100 text-slate-800 dark:bg-slate-950/60 dark:text-slate-300',
+      accentHex: '#64748b',
+    }
+  );
 }

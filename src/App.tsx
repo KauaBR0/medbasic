@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Flashcards } from './pages/Flashcards';
+import { Agenda } from './pages/Agenda';
 import { QBank } from './pages/QBank';
 import { Calculators } from './pages/Calculators';
 import { Notes } from './pages/Notes';
@@ -15,19 +16,26 @@ const StudyAI = lazy(() => import('./pages/StudyAI').then((m) => ({ default: m.S
 
 import { loadStorage, saveStorage, storageKey, useLocalStorageState } from './lib/storage';
 import { isDueToday } from './lib/fsrs';
+import { AGENDA_REMINDER_LABELS, getDueAgendaReminders } from './lib/agenda';
 import type {
+  AgendaItem,
   CornellNote,
   ExamPlan,
   Flashcard,
   ModuleId,
+  NoteFolder,
   PomodoroLog,
   Question,
   QuestionAttempt,
+  Subject,
+  AgendaReminderId,
   SubjectId,
 } from './types';
 
 import { appendMissingExamples, EXAMPLE_DATA, EXAMPLE_IDS, hasExampleData } from './data/examples';
 import { BUILT_IN_QUESTIONS, mergeBuiltInQuestions } from './data/questions';
+import { DEFAULT_SUBJECTS } from './data/subjects';
+import type { SubjectManagementProps } from './components/SubjectManager';
 
 type SubjectModuleId = 'flashcards' | 'qbank';
 interface SubjectFocusRequest {
@@ -71,6 +79,7 @@ export default function App() {
   const subjectFocusRequestId = useRef(0);
 
   // Persisted app data
+  const [subjects, setSubjects] = useLocalStorageState<Subject[]>('subjects', DEFAULT_SUBJECTS);
   const [flashcards, setFlashcards] = useLocalStorageState<Flashcard[]>('flashcards', []);
   const [questions, setQuestions] = useLocalStorageState<Question[]>('questions', BUILT_IN_QUESTIONS);
   const [attempts, setAttempts] = useLocalStorageState<QuestionAttempt[]>('attempts', []);
@@ -80,8 +89,132 @@ export default function App() {
     setQuestions((prev) => mergeBuiltInQuestions(prev));
   }, [setQuestions]);
   const [notes, setNotes] = useLocalStorageState<CornellNote[]>('notes', []);
+  const [noteFolders, setNoteFolders] = useLocalStorageState<NoteFolder[]>('note_folders', []);
   const [exams, setExams] = useLocalStorageState<ExamPlan[]>('exams', []);
   const [pomodoroLogs, setPomodoroLogs] = useLocalStorageState<PomodoroLog[]>('pomodoro_logs', []);
+  const [agendaItems, setAgendaItems] = useLocalStorageState<AgendaItem[]>('agenda_items', []);
+  const notifiedAgendaReminders = useRef(new Set<string>());
+
+  const handleDeleteSubjectContents = (
+    subjectId: SubjectId,
+    keepContents: boolean,
+    destinationSubjectId: SubjectId | null
+  ) => {
+    const relatedQuestionIds = new Set(
+      questions.filter((question) => question.subject === subjectId).map((question) => question.id)
+    );
+
+    if (keepContents) {
+      if (!destinationSubjectId) {
+        throw new Error('A destination subject is required when keeping subject contents.');
+      }
+      setFlashcards((current) =>
+        current.map((card) =>
+          card.subject === subjectId ? { ...card, subject: destinationSubjectId } : card
+        )
+      );
+      setQuestions((current) =>
+        current.map((question) =>
+          question.subject === subjectId
+            ? { ...question, subject: destinationSubjectId }
+            : question
+        )
+      );
+      setNotes((current) =>
+        current.map((note) =>
+          note.subject === subjectId ? { ...note, subject: destinationSubjectId } : note
+        )
+      );
+      setNoteFolders((current) =>
+        current.map((folder) =>
+          folder.subject === subjectId ? { ...folder, subject: destinationSubjectId } : folder
+        )
+      );
+      setExams((current) =>
+        current.map((exam) =>
+          exam.subject === subjectId ? { ...exam, subject: destinationSubjectId } : exam
+        )
+      );
+      setPomodoroLogs((current) =>
+        current.map((log) =>
+          log.subject === subjectId ? { ...log, subject: destinationSubjectId } : log
+        )
+      );
+      return;
+    }
+
+    setFlashcards((current) => current.filter((card) => card.subject !== subjectId));
+    setQuestions((current) => current.filter((question) => question.subject !== subjectId));
+    setAttempts((current) =>
+      current.filter((attempt) => !relatedQuestionIds.has(attempt.questionId))
+    );
+    setNotes((current) => current.filter((note) => note.subject !== subjectId));
+    setNoteFolders((current) => current.filter((folder) => folder.subject !== subjectId));
+    setExams((current) => current.filter((exam) => exam.subject !== subjectId));
+    setPomodoroLogs((current) => current.filter((log) => log.subject !== subjectId));
+  };
+
+  const subjectContentCounts = subjects.reduce<Record<SubjectId, number>>((counts, subject) => {
+    counts[subject.id] =
+      flashcards.filter((card) => card.subject === subject.id).length +
+      questions.filter((question) => question.subject === subject.id).length +
+      notes.filter((note) => note.subject === subject.id).length +
+      noteFolders.filter((folder) => folder.subject === subject.id).length +
+      exams.filter((exam) => exam.subject === subject.id).length +
+      pomodoroLogs.filter((log) => log.subject === subject.id).length;
+    return counts;
+  }, {});
+  const subjectManagementProps: SubjectManagementProps = {
+    subjects,
+    setSubjects,
+    subjectContentCounts,
+    onDeleteSubject: handleDeleteSubjectContents,
+  };
+
+  useEffect(() => {
+    const notifyDueItems = () => {
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+
+      const delivered = new Map<string, AgendaReminderId[]>();
+      const now = new Date();
+      for (const item of agendaItems) {
+        for (const reminder of getDueAgendaReminders(item, now)) {
+          const reminderKey = `${item.id}:${reminder}`;
+          if (notifiedAgendaReminders.current.has(reminderKey)) continue;
+          new Notification(item.title, {
+            body: `Lembrete: ${AGENDA_REMINDER_LABELS[reminder]}.`,
+            tag: `medbasic-${reminderKey}`,
+          });
+          notifiedAgendaReminders.current.add(reminderKey);
+          delivered.set(item.id, [...(delivered.get(item.id) ?? []), reminder]);
+        }
+      }
+
+      if (delivered.size === 0) return;
+      setAgendaItems((current) =>
+        current.map((item) => {
+          const newReminders = delivered.get(item.id);
+          return newReminders
+            ? { ...item, remindersSent: [...new Set([...item.remindersSent, ...newReminders])] }
+            : item;
+        })
+      );
+    };
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) notifyDueItems();
+    };
+
+    notifyDueItems();
+    const intervalId = window.setInterval(notifyDueItems, 30_000);
+    window.addEventListener('focus', notifyDueItems);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', notifyDueItems);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [agendaItems, setAgendaItems]);
 
   // Apply theme class to <html>, sync the browser chrome color and persist through the shared storage helper.
   // The inline script in index.html applies the same class before first paint to avoid a light flash.
@@ -162,6 +295,8 @@ export default function App() {
           questions={questions}
           attempts={attempts}
           notes={notes}
+          subjects={subjects}
+          subjectManagementProps={subjectManagementProps}
           exams={exams}
           pomodoroLogs={pomodoroLogs}
           examplesActive={hasExampleData({ flashcards, notes, exams, pomodoroLogs })}
@@ -174,6 +309,7 @@ export default function App() {
         'flashcards',
         <Flashcards
           key={flashcardFocusRequest?.id}
+          {...subjectManagementProps}
           cards={flashcards}
           setCards={setFlashcards}
           initialSubject={flashcardFocusRequest?.subject}
@@ -184,6 +320,7 @@ export default function App() {
         'qbank',
         <QBank
           key={qbankFocusRequest?.id}
+          {...subjectManagementProps}
           questions={questions}
           setQuestions={setQuestions}
           attempts={attempts}
@@ -201,7 +338,19 @@ export default function App() {
 
       {renderModule('calculadoras', <Calculators />)}
 
-      {renderModule('notas', <Notes notes={notes} setNotes={setNotes} />)}
+      {renderModule(
+        'notas',
+        <Notes
+          {...subjectManagementProps}
+          notes={notes}
+          setNotes={setNotes}
+          folders={noteFolders}
+          setFolders={setNoteFolders}
+          isActive={active === 'notas'}
+        />
+      )}
+
+      {renderModule('agenda', <Agenda items={agendaItems} setItems={setAgendaItems} />)}
 
       {renderModule(
         'radiologia',
@@ -219,10 +368,16 @@ export default function App() {
 
       {renderModule(
         'planner',
-        <Planner exams={exams} setExams={setExams} logs={pomodoroLogs} setLogs={setPomodoroLogs} />
+        <Planner
+          {...subjectManagementProps}
+          exams={exams}
+          setExams={setExams}
+          logs={pomodoroLogs}
+          setLogs={setPomodoroLogs}
+        />
       )}
 
-      {renderModule('casos', <Cases />)}
+      {renderModule('casos', <Cases subjects={subjects} />)}
 
       {renderModule(
         'ia',
