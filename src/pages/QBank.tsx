@@ -10,6 +10,7 @@ interface QBankProps {
   setQuestions: React.Dispatch<React.SetStateAction<Question[]>>;
   attempts: QuestionAttempt[];
   setAttempts: React.Dispatch<React.SetStateAction<QuestionAttempt[]>>;
+  initialSubject?: SubjectId | null;
 }
 
 const INPUT_CLS =
@@ -23,8 +24,10 @@ function originOf(q: Question): Exclude<OriginFilter, 'all'> {
   return 'geral';
 }
 
-export function QBank({ questions, setQuestions, attempts, setAttempts }: QBankProps) {
-  const [filterSubject, setFilterSubject] = useState<'all' | SubjectId>('all');
+export function QBank({ questions, setQuestions, attempts, setAttempts, initialSubject }: QBankProps) {
+  const [filterSubject, setFilterSubject] = useState<'all' | SubjectId>(
+    initialSubject ?? 'all'
+  );
   const [filterOrigin, setFilterOrigin] = useState<OriginFilter>('all');
   const [viewMode, setViewMode] = useState<'tutor' | 'erros'>('tutor');
   const [currentIdx, setCurrentIdx] = useState(0);

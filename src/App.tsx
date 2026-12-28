@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Flashcards } from './pages/Flashcards';
@@ -15,12 +15,25 @@ const StudyAI = lazy(() => import('./pages/StudyAI').then((m) => ({ default: m.S
 
 import { loadStorage, saveStorage, storageKey, useLocalStorageState } from './lib/storage';
 import { isDueToday } from './lib/fsrs';
-import type { CornellNote, ExamPlan, Flashcard, ModuleId, PomodoroLog, Question, QuestionAttempt } from './types';
+import type {
+  CornellNote,
+  ExamPlan,
+  Flashcard,
+  ModuleId,
+  PomodoroLog,
+  Question,
+  QuestionAttempt,
+  SubjectId,
+} from './types';
 
-import { SEED_FLASHCARDS } from './data/seedFlashcards';
+import { appendMissingExamples, EXAMPLE_DATA, EXAMPLE_IDS, hasExampleData } from './data/examples';
 import { BUILT_IN_QUESTIONS, mergeBuiltInQuestions } from './data/questions';
-import { SEED_NOTES } from './data/seedNotes';
-import { SEED_EXAMS, SEED_POMODORO_LOGS } from './data/seedPlanner';
+
+type SubjectModuleId = 'flashcards' | 'qbank';
+interface SubjectFocusRequest {
+  id: number;
+  subject: SubjectId | null;
+}
 
 function getInitialTheme(): boolean {
   const saved = loadStorage<'dark' | 'light' | null>('theme', null);
@@ -53,9 +66,12 @@ export default function App() {
   const [active, setActive] = useState<ModuleId>('dashboard');
   const [visited, setVisited] = useState<Set<ModuleId>>(() => new Set<ModuleId>(['dashboard']));
   const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
+  const [flashcardFocusRequest, setFlashcardFocusRequest] = useState<SubjectFocusRequest | null>(null);
+  const [qbankFocusRequest, setQbankFocusRequest] = useState<SubjectFocusRequest | null>(null);
+  const subjectFocusRequestId = useRef(0);
 
   // Persisted app data
-  const [flashcards, setFlashcards] = useLocalStorageState<Flashcard[]>('flashcards', SEED_FLASHCARDS);
+  const [flashcards, setFlashcards] = useLocalStorageState<Flashcard[]>('flashcards', []);
   const [questions, setQuestions] = useLocalStorageState<Question[]>('questions', BUILT_IN_QUESTIONS);
   const [attempts, setAttempts] = useLocalStorageState<QuestionAttempt[]>('attempts', []);
 
@@ -63,9 +79,9 @@ export default function App() {
   useEffect(() => {
     setQuestions((prev) => mergeBuiltInQuestions(prev));
   }, [setQuestions]);
-  const [notes, setNotes] = useLocalStorageState<CornellNote[]>('notes', SEED_NOTES);
-  const [exams, setExams] = useLocalStorageState<ExamPlan[]>('exams', SEED_EXAMS);
-  const [pomodoroLogs, setPomodoroLogs] = useLocalStorageState<PomodoroLog[]>('pomodoro_logs', SEED_POMODORO_LOGS);
+  const [notes, setNotes] = useLocalStorageState<CornellNote[]>('notes', []);
+  const [exams, setExams] = useLocalStorageState<ExamPlan[]>('exams', []);
+  const [pomodoroLogs, setPomodoroLogs] = useLocalStorageState<PomodoroLog[]>('pomodoro_logs', []);
 
   // Apply theme class to <html>, sync the browser chrome color and persist through the shared storage helper.
   // The inline script in index.html applies the same class before first paint to avoid a light flash.
@@ -94,6 +110,28 @@ export default function App() {
     setVisited((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
   };
 
+  const focusSubjectModule = (module: SubjectModuleId, subject: SubjectId | null) => {
+    subjectFocusRequestId.current += 1;
+    const request = { id: subjectFocusRequestId.current, subject };
+    if (module === 'flashcards') setFlashcardFocusRequest(request);
+    else setQbankFocusRequest(request);
+    handleSelect(module);
+  };
+
+  const loadExamples = () => {
+    setFlashcards((current) => appendMissingExamples(current, EXAMPLE_DATA.flashcards));
+    setNotes((current) => appendMissingExamples(current, EXAMPLE_DATA.notes));
+    setExams((current) => appendMissingExamples(current, EXAMPLE_DATA.exams));
+    setPomodoroLogs((current) => appendMissingExamples(current, EXAMPLE_DATA.pomodoroLogs));
+  };
+
+  const clearExamples = () => {
+    setFlashcards((current) => current.filter((item) => !EXAMPLE_IDS.flashcards.has(item.id)));
+    setNotes((current) => current.filter((item) => !EXAMPLE_IDS.notes.has(item.id)));
+    setExams((current) => current.filter((item) => !EXAMPLE_IDS.exams.has(item.id)));
+    setPomodoroLogs((current) => current.filter((item) => !EXAMPLE_IDS.pomodoroLogs.has(item.id)));
+  };
+
   // Keep visited modules mounted (hidden when inactive) so in-progress work is preserved,
   // while lazy modules are only fetched on first visit.
   const renderModule = (id: ModuleId, content: ReactNode) =>
@@ -117,23 +155,40 @@ export default function App() {
         'dashboard',
         <Dashboard
           onNavigate={handleSelect}
+          onPracticeSubject={(subject) => focusSubjectModule('qbank', subject)}
+          onReviewSubject={(subject) => focusSubjectModule('flashcards', subject)}
+          onReviewAll={() => focusSubjectModule('flashcards', null)}
           flashcards={flashcards}
+          questions={questions}
           attempts={attempts}
-          notesCount={notes.length}
+          notes={notes}
           exams={exams}
           pomodoroLogs={pomodoroLogs}
+          examplesActive={hasExampleData({ flashcards, notes, exams, pomodoroLogs })}
+          onLoadExamples={loadExamples}
+          onClearExamples={clearExamples}
         />
       )}
 
-      {renderModule('flashcards', <Flashcards cards={flashcards} setCards={setFlashcards} />)}
+      {renderModule(
+        'flashcards',
+        <Flashcards
+          key={flashcardFocusRequest?.id}
+          cards={flashcards}
+          setCards={setFlashcards}
+          initialSubject={flashcardFocusRequest?.subject}
+        />
+      )}
 
       {renderModule(
         'qbank',
         <QBank
+          key={qbankFocusRequest?.id}
           questions={questions}
           setQuestions={setQuestions}
           attempts={attempts}
           setAttempts={setAttempts}
+          initialSubject={qbankFocusRequest?.subject}
         />
       )}
 

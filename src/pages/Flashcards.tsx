@@ -9,10 +9,13 @@ import { SubjectBadge } from '../components/SubjectBadge';
 interface FlashcardsProps {
   cards: Flashcard[];
   setCards: React.Dispatch<React.SetStateAction<Flashcard[]>>;
+  initialSubject?: SubjectId | null;
 }
 
-export function Flashcards({ cards, setCards }: FlashcardsProps) {
-  const [filterSubject, setFilterSubject] = useState<'all' | SubjectId>('all');
+export function Flashcards({ cards, setCards, initialSubject }: FlashcardsProps) {
+  const [filterSubject, setFilterSubject] = useState<'all' | SubjectId>(
+    initialSubject ?? 'all'
+  );
   const [mode, setMode] = useState<'review' | 'browse' | 'create'>('review');
   const [showAnswer, setShowAnswer] = useState(false);
 
