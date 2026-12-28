@@ -45,6 +45,7 @@ interface DashboardProps {
   subjectManagementProps: SubjectManagementProps;
   exams: ExamPlan[];
   pomodoroLogs: PomodoroLog[];
+  cloudSyncEnabled: boolean;
   examplesActive: boolean;
   onLoadExamples: () => void;
   onClearExamples: () => void;
@@ -63,6 +64,7 @@ export function Dashboard({
   subjectManagementProps,
   exams,
   pomodoroLogs,
+  cloudSyncEnabled,
   examplesActive,
   onLoadExamples,
   onClearExamples,
@@ -144,8 +146,10 @@ export function Dashboard({
               Bem-vindo ao MedBasic Hub
             </h2>
             <p className="text-teal-50/90 text-sm mt-1 max-w-2xl">
-              Flashcards, banco de questões, notas Cornell e ferramentas de apoio ao ciclo básico —
-              tudo salvo apenas neste navegador.
+              Flashcards, banco de questões, notas Cornell e ferramentas de apoio ao ciclo básico —{' '}
+              {cloudSyncEnabled
+                ? 'seus dados sincronizados com sua conta.'
+                : 'tudo salvo apenas neste navegador.'}
             </p>
           </div>
           <button
@@ -180,7 +184,10 @@ export function Dashboard({
             <div>
               <h3 className="font-semibold text-slate-900 dark:text-white">Primeiros passos</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Você começa com os dados zerados. Faça no seu ritmo — tudo fica salvo só neste navegador.
+                Você começa com os dados zerados. Faça no seu ritmo —{' '}
+                {cloudSyncEnabled
+                  ? 'seus dados ficam sincronizados com sua conta.'
+                  : 'tudo fica salvo só neste navegador.'}
               </p>
             </div>
             <button
@@ -275,7 +282,9 @@ export function Dashboard({
         >
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Notas Cornell</div>
           <div className="text-2xl font-bold mt-1 text-purple-600 dark:text-purple-400">{notes.length}</div>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Salvas localmente</div>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            {cloudSyncEnabled ? 'Sincronizadas na conta' : 'Salvas localmente'}
+          </div>
         </button>
       </div>
 

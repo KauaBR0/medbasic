@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Layout } from './components/Layout';
+import { AuthPage } from './components/AuthPage';
 import { Dashboard } from './pages/Dashboard';
 import { Flashcards } from './pages/Flashcards';
 import { Agenda } from './pages/Agenda';
@@ -14,7 +15,15 @@ const Radiology = lazy(() => import('./pages/Radiology').then((m) => ({ default:
 const Simulations = lazy(() => import('./pages/Simulations').then((m) => ({ default: m.Simulations })));
 const StudyAI = lazy(() => import('./pages/StudyAI').then((m) => ({ default: m.StudyAI })));
 
-import { loadStorage, saveStorage, storageKey, useLocalStorageState } from './lib/storage';
+import { loadStorage, saveStorage, storageKey } from './lib/storage';
+import { useSupabaseAuth } from './lib/auth';
+import {
+  initializeUserData,
+  useSyncedUserStorageState,
+  type SyncState,
+  type UserDataKey,
+} from './lib/userData';
+import { isSupabaseConfigured, supabase, supabaseConfigurationError } from './lib/supabase';
 import { isDueToday } from './lib/fsrs';
 import { AGENDA_REMINDER_LABELS, getDueAgendaReminders } from './lib/agenda';
 import type {
@@ -36,6 +45,18 @@ import { appendMissingExamples, EXAMPLE_DATA, EXAMPLE_IDS, hasExampleData } from
 import { BUILT_IN_QUESTIONS, mergeBuiltInQuestions } from './data/questions';
 import { DEFAULT_SUBJECTS } from './data/subjects';
 import type { SubjectManagementProps } from './components/SubjectManager';
+
+const USER_DATA_DEFAULTS: Record<UserDataKey, unknown> = {
+  subjects: DEFAULT_SUBJECTS,
+  flashcards: [],
+  questions: BUILT_IN_QUESTIONS,
+  attempts: [],
+  notes: [],
+  note_folders: [],
+  exams: [],
+  pomodoro_logs: [],
+  agenda_items: [],
+};
 
 type SubjectModuleId = 'flashcards' | 'qbank';
 interface SubjectFocusRequest {
@@ -70,29 +91,221 @@ function ModuleLoading() {
   );
 }
 
+function AppStatus({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail: string;
+  children?: ReactNode;
+}) {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 dark:bg-slate-950">
+      <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{detail}</p>
+        {children && <div className="mt-5 flex flex-wrap gap-3">{children}</div>}
+      </section>
+    </main>
+  );
+}
+
+function AuthenticatedWorkspace({ userId, email }: { userId: string; email: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    let current = true;
+    initializeUserData(userId, USER_DATA_DEFAULTS)
+      .then(() => {
+        if (current) setStatus('ready');
+      })
+      .catch((error: unknown) => {
+        if (!current) return;
+        setErrorMessage(
+          error instanceof Error ? error.message : 'Não foi possível carregar os dados da conta.'
+        );
+        setStatus('error');
+      });
+    return () => {
+      current = false;
+    };
+  }, [attempt, userId]);
+
+  if (status === 'loading') {
+    return (
+      <AppStatus title="Carregando seus estudos…" detail="Validando sua conta e sincronizando seus dados." />
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <AppStatus
+        title="Não foi possível abrir sua conta"
+        detail={errorMessage}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setStatus('loading');
+            setAttempt((value) => value + 1);
+          }}
+          className="min-h-10 cursor-pointer rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+        >
+          Tentar novamente
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              if (!supabase) throw new Error('O Supabase não está configurado.');
+              const { error } = await supabase.auth.signOut();
+              if (error) throw error;
+            } catch (error) {
+              setErrorMessage(
+                error instanceof Error ? error.message : 'Não foi possível sair da conta.'
+              );
+            }
+          }}
+          className="min-h-10 cursor-pointer rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          Sair da conta
+        </button>
+      </AppStatus>
+    );
+  }
+
+  return <Workspace key={userId} userId={userId} userEmail={email} />;
+}
+
 export default function App() {
+  const auth = useSupabaseAuth();
+  const [recoveryCompleted, setRecoveryCompleted] = useState(false);
+  const isPasswordRecovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
+
+  if (supabaseConfigurationError) {
+    return (
+      <AppStatus
+        title="Configuração do backend incompleta"
+        detail={`${supabaseConfigurationError} Use um arquivo .env.local em desenvolvimento ou configure as variáveis de build do GitHub Actions.`}
+      />
+    );
+  }
+
+  if (!isSupabaseConfigured) return <Workspace userId={null} />;
+  if (auth.loading) {
+    return <AppStatus title="Conectando…" detail="Verificando a sessão da sua conta." />;
+  }
+  if (isPasswordRecovery && auth.user && !recoveryCompleted) {
+    return <AuthPage recovery onPasswordUpdated={() => setRecoveryCompleted(true)} />;
+  }
+  if (!auth.user) return <AuthPage />;
+
+  return (
+    <AuthenticatedWorkspace
+      userId={auth.user.id}
+      email={auth.user.email ?? 'Conta MedBasic'}
+    />
+  );
+}
+
+function Workspace({
+  userId,
+  userEmail,
+}: {
+  userId: string | null;
+  userEmail?: string;
+}) {
   const [active, setActive] = useState<ModuleId>('dashboard');
   const [visited, setVisited] = useState<Set<ModuleId>>(() => new Set<ModuleId>(['dashboard']));
   const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
   const [flashcardFocusRequest, setFlashcardFocusRequest] = useState<SubjectFocusRequest | null>(null);
   const [qbankFocusRequest, setQbankFocusRequest] = useState<SubjectFocusRequest | null>(null);
   const subjectFocusRequestId = useRef(0);
+  const [syncStates, setSyncStates] = useState<
+    Partial<Record<UserDataKey, { state: SyncState; error?: string }>>
+  >({});
+  const handleSyncState = useCallback(
+    (key: UserDataKey, state: SyncState, error?: string) => {
+      setSyncStates((current) => ({ ...current, [key]: { state, error } }));
+    },
+    []
+  );
+  const syncError = Object.entries(syncStates).find(([, result]) => result?.state === 'error');
+  const isSyncing = Object.values(syncStates).some((result) => result?.state === 'syncing');
+  const syncStatus = syncError
+    ? { state: 'error' as const, message: `${syncError[0]}: ${syncError[1]?.error ?? 'falha ao sincronizar'}` }
+    : isSyncing
+      ? { state: 'syncing' as const }
+      : { state: 'saved' as const };
+  const handleSignOut = async () => {
+    if (!userId || !supabase) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  };
 
   // Persisted app data
-  const [subjects, setSubjects] = useLocalStorageState<Subject[]>('subjects', DEFAULT_SUBJECTS);
-  const [flashcards, setFlashcards] = useLocalStorageState<Flashcard[]>('flashcards', []);
-  const [questions, setQuestions] = useLocalStorageState<Question[]>('questions', BUILT_IN_QUESTIONS);
-  const [attempts, setAttempts] = useLocalStorageState<QuestionAttempt[]>('attempts', []);
+  const [subjects, setSubjects] = useSyncedUserStorageState<Subject[]>(
+    'subjects',
+    DEFAULT_SUBJECTS,
+    userId,
+    handleSyncState
+  );
+  const [flashcards, setFlashcards] = useSyncedUserStorageState<Flashcard[]>(
+    'flashcards',
+    [],
+    userId,
+    handleSyncState
+  );
+  const [questions, setQuestions] = useSyncedUserStorageState<Question[]>(
+    'questions',
+    BUILT_IN_QUESTIONS,
+    userId,
+    handleSyncState
+  );
+  const [attempts, setAttempts] = useSyncedUserStorageState<QuestionAttempt[]>(
+    'attempts',
+    [],
+    userId,
+    handleSyncState
+  );
 
   // When new built-in questions are shipped, add only the missing ones to older saves.
   useEffect(() => {
     setQuestions((prev) => mergeBuiltInQuestions(prev));
   }, [setQuestions]);
-  const [notes, setNotes] = useLocalStorageState<CornellNote[]>('notes', []);
-  const [noteFolders, setNoteFolders] = useLocalStorageState<NoteFolder[]>('note_folders', []);
-  const [exams, setExams] = useLocalStorageState<ExamPlan[]>('exams', []);
-  const [pomodoroLogs, setPomodoroLogs] = useLocalStorageState<PomodoroLog[]>('pomodoro_logs', []);
-  const [agendaItems, setAgendaItems] = useLocalStorageState<AgendaItem[]>('agenda_items', []);
+  const [notes, setNotes] = useSyncedUserStorageState<CornellNote[]>(
+    'notes',
+    [],
+    userId,
+    handleSyncState
+  );
+  const [noteFolders, setNoteFolders] = useSyncedUserStorageState<NoteFolder[]>(
+    'note_folders',
+    [],
+    userId,
+    handleSyncState
+  );
+  const [exams, setExams] = useSyncedUserStorageState<ExamPlan[]>(
+    'exams',
+    [],
+    userId,
+    handleSyncState
+  );
+  const [pomodoroLogs, setPomodoroLogs] = useSyncedUserStorageState<PomodoroLog[]>(
+    'pomodoro_logs',
+    [],
+    userId,
+    handleSyncState
+  );
+  const [agendaItems, setAgendaItems] = useSyncedUserStorageState<AgendaItem[]>(
+    'agenda_items',
+    [],
+    userId,
+    handleSyncState
+  );
   const notifiedAgendaReminders = useRef(new Set<string>());
 
   const handleDeleteSubjectContents = (
@@ -283,6 +496,10 @@ export default function App() {
       isDark={isDark}
       onToggleTheme={() => setIsDark((v) => !v)}
       dueCount={dueCount}
+      userId={userId}
+      userEmail={userEmail}
+      syncStatus={syncStatus}
+      onSignOut={userId ? handleSignOut : undefined}
     >
       {renderModule(
         'dashboard',
@@ -299,6 +516,7 @@ export default function App() {
           subjectManagementProps={subjectManagementProps}
           exams={exams}
           pomodoroLogs={pomodoroLogs}
+          cloudSyncEnabled={Boolean(userId)}
           examplesActive={hasExampleData({ flashcards, notes, exams, pomodoroLogs })}
           onLoadExamples={loadExamples}
           onClearExamples={clearExamples}

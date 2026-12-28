@@ -3,7 +3,9 @@ import type { Subject, SubjectId } from '../types';
 import { DEFAULT_SUBJECTS } from '../data/subjects';
 
 export const STORAGE_PREFIX = 'medbasic_hub_v1_';
-export const storageKey = (key: string): string => STORAGE_PREFIX + key;
+export const storageKey = (key: string, userId?: string): string =>
+  `${STORAGE_PREFIX}${key === 'theme' || !userId ? '' : `user_${userId}_`}${key}`;
+export const LEGACY_MIGRATION_OWNER_KEY = `${STORAGE_PREFIX}legacy_migration_owner`;
 
 /** Allowlist of persisted keys accepted by backup restore. */
 export const IMPORTABLE_KEYS = [
@@ -202,9 +204,9 @@ export function isValidPersisted(key: string, value: unknown): boolean {
   return Array.isArray(value) && value.every(itemValidator);
 }
 
-export function loadStorage<T>(key: string, fallback: T): T {
+export function loadStorage<T>(key: string, fallback: T, userId?: string): T {
   try {
-    const raw = localStorage.getItem(storageKey(key));
+    const raw = localStorage.getItem(storageKey(key, userId));
     if (!raw) return fallback;
     const parsed: unknown = JSON.parse(raw);
     return isValidPersisted(key, parsed) ? (parsed as T) : fallback;
@@ -213,17 +215,32 @@ export function loadStorage<T>(key: string, fallback: T): T {
   }
 }
 
-export function saveStorage<T>(key: string, value: T): boolean {
+export function saveStorage<T>(key: string, value: T, userId?: string): boolean {
   try {
-    localStorage.setItem(storageKey(key), JSON.stringify(value));
+    localStorage.setItem(storageKey(key, userId), JSON.stringify(value));
     return true;
   } catch {
     return false;
   }
 }
 
-export function useLocalStorageState<T>(key: string, fallback: T) {
-  const [state, setState] = useState<T>(() => loadStorage(key, fallback));
+export function readStoredValue(key: string, userId?: string): unknown | undefined {
+  const raw = localStorage.getItem(storageKey(key, userId));
+  if (raw === null) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error(`Os dados locais de "${key}" contêm JSON inválido.`);
+  }
+}
+
+export function clearLegacyData(): void {
+  DATA_KEYS.forEach((key) => localStorage.removeItem(storageKey(key)));
+}
+
+export function useLocalStorageState<T>(key: string, fallback: T, userId?: string) {
+  const scopedKey = storageKey(key, userId);
+  const [state, setState] = useState<T>(() => loadStorage(key, fallback, userId));
   const skipInitialWrite = useRef(true);
   const suppressWrite = useRef(false);
   const fallbackRef = useRef(fallback);
@@ -241,13 +258,13 @@ export function useLocalStorageState<T>(key: string, fallback: T) {
       suppressWrite.current = false;
       return;
     }
-    saveStorage(key, state);
-  }, [key, state]);
+    saveStorage(key, state, userId);
+  }, [key, state, userId]);
 
   // Cross-tab sync; never echo back a value or recreate a key removed by another tab.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== storageKey(key)) return;
+      if (event.key !== scopedKey) return;
       if (event.newValue === null) {
         if (JSON.stringify(state) === JSON.stringify(fallbackRef.current)) return;
         suppressWrite.current = true;
@@ -266,20 +283,32 @@ export function useLocalStorageState<T>(key: string, fallback: T) {
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [key, state]);
+  }, [scopedKey, key, state]);
 
   return [state, setState] as const;
 }
 
-export function exportAllData(): string {
+export function exportAllData(userId?: string): string {
   const dump: Record<string, unknown> = {};
+  const userPrefix = `${STORAGE_PREFIX}user_${userId}_`;
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith(STORAGE_PREFIX)) {
+    const isTheme = k === storageKey('theme');
+    if (k === LEGACY_MIGRATION_OWNER_KEY) continue;
+    const inScope = userId
+      ? k?.startsWith(userPrefix)
+      : k?.startsWith(STORAGE_PREFIX) && !k.startsWith(`${STORAGE_PREFIX}user_`);
+    if (k && (isTheme || inScope)) {
       try {
-        dump[k.slice(STORAGE_PREFIX.length)] = JSON.parse(localStorage.getItem(k) || 'null');
+        const key = isTheme
+          ? 'theme'
+          : k.slice(userId ? userPrefix.length : STORAGE_PREFIX.length);
+        dump[key] = JSON.parse(localStorage.getItem(k) || 'null');
       } catch {
-        dump[k.slice(STORAGE_PREFIX.length)] = localStorage.getItem(k);
+        const key = isTheme
+          ? 'theme'
+          : k.slice(userId ? userPrefix.length : STORAGE_PREFIX.length);
+        dump[key] = localStorage.getItem(k);
       }
     }
   }
@@ -294,7 +323,7 @@ export function exportAllData(): string {
  * 4. on any write failure, roll back to the snapshot and return false.
  * A backup without `theme` keeps the current theme.
  */
-export function importAllData(jsonStr: string): boolean {
+export function importAllData(jsonStr: string, userId?: string): boolean {
   try {
     const parsed: unknown = JSON.parse(jsonStr);
     if (!isRecord(parsed)) return false;
@@ -344,7 +373,7 @@ export function importAllData(jsonStr: string): boolean {
 
     const snapshot = new Map<string, string>();
     for (const key of KNOWN_KEYS) {
-      const previous = localStorage.getItem(storageKey(key));
+      const previous = localStorage.getItem(storageKey(key, userId));
       if (previous !== null) snapshot.set(key, previous);
     }
 
@@ -352,20 +381,20 @@ export function importAllData(jsonStr: string): boolean {
     const writtenKeys: string[] = [];
     try {
       for (const [k, v] of entries) {
-        localStorage.setItem(storageKey(k), JSON.stringify(v));
+        localStorage.setItem(storageKey(k, userId), JSON.stringify(v));
         writtenKeys.push(k);
       }
       for (const key of KNOWN_KEYS) {
         if (presentKeys.has(key)) continue;
         if (key === 'theme') continue; // keep current theme when backup omits it
-        localStorage.removeItem(storageKey(key));
+        localStorage.removeItem(storageKey(key, userId));
       }
       return true;
     } catch {
       // Roll back to the pre-import snapshot (best effort, never leave a half-restored state).
       for (const key of KNOWN_KEYS) {
         try {
-          const full = storageKey(key);
+          const full = storageKey(key, userId);
           const previous = snapshot.get(key);
           if (previous === undefined) {
             if (writtenKeys.includes(key)) localStorage.removeItem(full);
@@ -383,11 +412,12 @@ export function importAllData(jsonStr: string): boolean {
   }
 }
 
-export function clearAllData(): void {
+export function clearAllData(userId?: string): void {
   const keys: string[] = [];
+  const scopePrefix = userId ? `${STORAGE_PREFIX}user_${userId}_` : STORAGE_PREFIX;
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith(STORAGE_PREFIX)) keys.push(k);
+    if (k && k.startsWith(scopePrefix)) keys.push(k);
   }
   keys.forEach((k) => localStorage.removeItem(k));
 }

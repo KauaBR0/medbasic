@@ -1,6 +1,6 @@
 # MedBasic Hub
 
-Hub de estudos **local-first** para o **ciclo básico de medicina (BR)**. Reúne revisão espaçada, questões comentadas, anatomia esquemática, radioanatomia, fórmulas, simulação PK/PD, notas Cornell, planner, casos clínicos e um slot reservado para futura integração de IA.
+Hub de estudos para o **ciclo básico de medicina (BR)**. Reúne revisão espaçada, questões comentadas, anatomia esquemática, radioanatomia, fórmulas, simulação PK/PD, notas Cornell, planner, casos clínicos e um slot reservado para futura integração de IA. Sem configuração de backend, continua funcionando localmente; com Supabase configurado, oferece conta e sincronização privada.
 
 > **Uso educacional.** Não substitui orientação profissional nem deve ser usado para diagnóstico ou conduta clínica. Imagens e fórmulas são didáticas; revise sempre fontes e diretrizes oficiais.
 
@@ -63,11 +63,22 @@ Distribuição atual por disciplina: Bioquímica 120 · Embriologia 93 · Farmac
 - Este projeto **não distribui nem incentiva copiar bancos comerciais protegidos** (UWorld/AMBOSS/etc.). Use fontes que você tem direito de estudar e sempre confira o gabarito com o material oficial.
 - Questões montadas a partir de material de aula são **didáticas e devem ser conferidas** com os slides/livros oficiais antes de usar como gabarito de prova.
 
-## Dados e backup
+## Conta, dados e backup
 
-Tudo fica no navegador, em `localStorage`, sob o prefixo `medbasic_hub_v1_` (flashcards, questions, attempts, notes, exams, pomodoro_logs e theme). Não há servidor ou conta.
+O app pode funcionar sem conta, guardando dados neste navegador. Para ativar cadastro, login e sincronização entre dispositivos, configure o Supabase seguindo o procedimento abaixo. Os dados pessoais de cada conta ficam na tabela `public.user_data`, com políticas de Row Level Security (RLS) que permitem acesso somente ao usuário autenticado correspondente. O banco nunca recebe as questões embutidas no site; somente questões criadas pelo aluno são sincronizadas.
 
-No rodapé da barra lateral, use **Backup** para baixar um JSON com seus dados e **Restaurar** para importá-lo. A restauração valida as chaves e os tipos antes de substituir os dados locais.
+Ao entrar pela primeira vez, os dados anônimos existentes neste navegador são migrados para a conta e removidos do espaço local não associado. Depois disso, o cache local é separado por ID de usuário. O **Backup** exporta os dados da conta atual e **Restaurar** valida o JSON e atualiza o backend de forma transacional.
+
+### Configurar o Supabase
+
+1. Crie um projeto Supabase e execute [supabase/migrations/20261227000000_create_user_data.sql](./supabase/migrations/20261227000000_create_user_data.sql) no SQL Editor. A migração cria a tabela, políticas RLS e a função transacional usada para restaurar backups.
+2. Em **Authentication → URL Configuration**, adicione `https://nayr-rc.github.io/medbasic/` como URL permitida para confirmação e recuperação de senha. Configure essa URL como Site URL.
+3. Em **Project Settings → API**, copie a URL do projeto e a chave publicável/anon. A chave publicável é usada no navegador e não concede acesso aos dados sem autenticação e RLS. **Nunca** coloque a `service_role` no frontend.
+4. Para desenvolvimento, copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. `.env.local` é ignorado pelo Git.
+5. Para GitHub Pages, crie as variáveis de repositório `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em **Settings → Secrets and variables → Actions → Variables** e rode o workflow **Deploy to GitHub Pages**. O workflow incorpora esses valores ao build público; por isso somente use a chave publicável.
+6. Habilite confirmação de e-mail e configure o provedor de e-mail nas configurações de Auth do projeto antes de abrir o cadastro a alunos. As senhas são gerenciadas pelo Supabase Auth; o MedBasic não as armazena.
+
+O login por e-mail/senha, confirmação do cadastro, recuperação e atualização de senha estão incluídos. Login Google/OAuth exige configuração adicional no Google Cloud e no Supabase e não está ativado nesta primeira etapa.
 
 ## Equipe de subagentes (OpenCode)
 

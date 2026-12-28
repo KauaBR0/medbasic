@@ -19,9 +19,15 @@ import {
   Download,
   Upload,
   ChevronRight,
+  Cloud,
+  CircleAlert,
+  CircleCheck,
+  LoaderCircle,
+  LogOut,
 } from 'lucide-react';
 import type { ModuleId } from '../types';
 import { exportAllData, IMPORTABLE_KEYS, importAllData } from '../lib/storage';
+import { syncUserBackup } from '../lib/userData';
 import { formatLocalISO } from '../lib/fsrs';
 
 type NavGroup = 'principal' | 'ferramentas' | 'pratica';
@@ -67,6 +73,10 @@ interface LayoutProps {
   isDark: boolean;
   onToggleTheme: () => void;
   dueCount: number;
+  userId: string | null;
+  userEmail?: string;
+  syncStatus: { state: 'saved' | 'syncing' | 'error'; message?: string };
+  onSignOut?: () => Promise<void>;
   children: React.ReactNode;
 }
 
@@ -79,10 +89,15 @@ export function Layout({
   isDark,
   onToggleTheme,
   dueCount,
+  userId,
+  userEmail,
+  syncStatus,
+  onSignOut,
   children,
 }: LayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [backupError, setBackupError] = useState<string | null>(null);
+  const [accountError, setAccountError] = useState<string | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -166,7 +181,7 @@ export function Layout({
   };
 
   const handleExport = () => {
-    const data = exportAllData();
+    const data = exportAllData(userId ?? undefined);
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -181,22 +196,62 @@ export function Layout({
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json';
-    input.onchange = () => {
+    input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string' && importAllData(reader.result)) {
-          window.location.reload();
-        } else {
+      reader.onerror = () => {
+        setBackupError('Não foi possível ler o arquivo de backup.');
+      };
+      reader.onload = async () => {
+        if (typeof reader.result !== 'string') {
           setBackupError(
             `Backup inválido: envie um JSON do MedBasic Hub contendo apenas chaves conhecidas (${IMPORTABLE_KEYS.join(', ')}) com os tipos esperados.`
           );
+          return;
         }
+        const currentBackup = exportAllData(userId ?? undefined);
+        if (!importAllData(reader.result, userId ?? undefined)) {
+          setBackupError(
+            `Backup inválido: envie um JSON do MedBasic Hub contendo apenas chaves conhecidas (${IMPORTABLE_KEYS.join(', ')}) com os tipos esperados.`
+          );
+          return;
+        }
+        if (userId) {
+          try {
+            const imported = JSON.parse(reader.result) as Record<string, unknown>;
+            await syncUserBackup(userId, imported);
+          } catch (error) {
+            const restored = importAllData(currentBackup, userId);
+            setBackupError(
+              `Não foi possível sincronizar o backup; ${
+                restored
+                  ? 'os dados locais anteriores foram restaurados.'
+                  : 'não foi possível restaurar os dados locais anteriores; baixe um backup antes de continuar.'
+              } ${
+                error instanceof Error ? error.message : ''
+              }`
+            );
+            return;
+          }
+        }
+        window.location.reload();
       };
       reader.readAsText(file);
     };
     input.click();
+  };
+
+  const handleSignOut = async () => {
+    if (!onSignOut) return;
+    setAccountError(null);
+    try {
+      await onSignOut();
+    } catch (error) {
+      setAccountError(
+        error instanceof Error ? error.message : 'Não foi possível sair da conta.'
+      );
+    }
   };
 
   const renderGroup = (group: NavGroup) => (
@@ -285,6 +340,50 @@ export function Layout({
       </nav>
 
       <div className="space-y-2.5 border-t border-slate-200 p-3 dark:border-slate-800">
+        {userEmail && (
+          <div className="rounded-lg bg-slate-50 px-2.5 py-2 dark:bg-slate-800/70">
+            <p className="truncate text-xs font-medium text-slate-700 dark:text-slate-200" title={userEmail}>
+              {userEmail}
+            </p>
+            <div
+              role="status"
+              aria-live="polite"
+              className={`mt-1 flex items-start gap-1.5 text-xs ${
+                syncStatus.state === 'error'
+                  ? 'text-rose-700 dark:text-rose-300'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {syncStatus.state === 'syncing' ? (
+                <LoaderCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
+              ) : syncStatus.state === 'error' ? (
+                <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <CircleCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              )}
+              <span className="break-words">
+                {syncStatus.state === 'syncing'
+                  ? 'Sincronizando…'
+                  : syncStatus.state === 'error'
+                    ? `Falha ao sincronizar. ${syncStatus.message ?? ''}`
+                    : 'Dados sincronizados'}
+              </span>
+            </div>
+            {accountError && (
+              <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-300">
+                {accountError}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="mt-2 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sair da conta
+            </button>
+          </div>
+        )}
         <div className="flex gap-2">
           <button
             type="button"
@@ -317,7 +416,9 @@ export function Layout({
           {backupError}
         </div>
         <div className="space-y-0.5 text-center text-xs text-slate-500 dark:text-slate-400">
-          <div>Uso educacional · Dados salvos localmente</div>
+          <div>
+            Uso educacional · {userEmail ? <><Cloud className="inline h-3 w-3" /> Dados na sua conta</> : 'Dados neste navegador'}
+          </div>
           <div>Não substitui orientação profissional.</div>
         </div>
       </div>
